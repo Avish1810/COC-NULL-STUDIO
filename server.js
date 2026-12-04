@@ -242,6 +242,27 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  if (pathname.startsWith('/api/rooms/') && !pathname.endsWith('/backup') && req.method === 'DELETE') {
+    const roomId = decodeURIComponent(pathname.slice('/api/rooms/'.length)).replace(/\/$/, '');
+    if (!roomId) {
+      return sendJson(res, 400, { error: 'Missing room id' });
+    }
+    if (roomsMetadata[roomId]) {
+      delete roomsMetadata[roomId];
+      saveRoomsMetadata();
+    }
+    const safeName = roomId.replace(/[^a-zA-Z0-9_-]/g, '_');
+    const snapshotPath = path.join(BACKUPS_DIR, `${safeName}_snapshot.bin`);
+    const journalPath = path.join(BACKUPS_DIR, `${safeName}_journal.bin`);
+    try { if (fs.existsSync(snapshotPath)) fs.unlinkSync(snapshotPath); } catch {}
+    try { if (fs.existsSync(journalPath)) fs.unlinkSync(journalPath); } catch {}
+    if (docs && docs.has(roomId)) {
+      try { docs.get(roomId).destroy(); } catch {}
+      docs.delete(roomId);
+    }
+    return sendJson(res, 200, { success: true, deleted: roomId });
+  }
+
   // 3. Server-side snapshot backup & restore API
   if (pathname.startsWith('/api/rooms/') && pathname.endsWith('/backup')) {
     const parts = pathname.split('/');

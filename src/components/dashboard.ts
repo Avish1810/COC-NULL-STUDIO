@@ -30,7 +30,8 @@ const DASH_ICONS = {
   moon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
   bell: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
   chevronLeft: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
-  chevronRight: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>'
+  chevronRight: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+  trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>'
 };
 
 export class DashboardView {
@@ -82,7 +83,12 @@ export class DashboardView {
       const res = await fetch('/api/rooms');
       if (res.ok) {
         const data = await res.json();
-        const serverRooms = Array.isArray(data) ? data : Object.keys(data || {}).map((id) => ({ id, name: id }));
+        const rawRooms = data?.rooms ?? data ?? {};
+        const serverRooms = Array.isArray(rawRooms)
+          ? rawRooms
+          : Object.entries(rawRooms).map(([id, val]: [string, any]) =>
+              typeof val === 'object' && val !== null ? { id, ...val } : { id, name: id }
+            );
         const mergedMap = new Map<string, BoardRecord>();
         local.forEach((b) => mergedMap.set(b.id, b));
         serverRooms.forEach((r: any) => {
@@ -125,6 +131,31 @@ export class DashboardView {
     this.callbacks.onOpenBoard(slug);
   }
 
+  private async deleteBoard(id: string): Promise<void> {
+    const board = this.boards.find((b) => b.id === id);
+    if (!board) return;
+    if (!window.confirm(`Delete board "${board.name}"? This cannot be undone.`)) {
+      return;
+    }
+
+    this.boards = this.boards.filter((b) => b.id !== id);
+    this.saveLocalBoards(this.boards);
+
+    try {
+      indexedDB.deleteDatabase(id);
+    } catch {
+      // ignore IndexedDB cleanup errors
+    }
+
+    try {
+      await fetch(`/api/rooms/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    } catch {
+      // offline or server unavailable; local deletion still succeeds
+    }
+
+    this.render();
+  }
+
   public render(): void {
     const isDark = getTheme() === 'dark';
     const userName = this.getUserName();
@@ -135,7 +166,7 @@ export class DashboardView {
         <aside class="dash-sidebar ${this.sidebarCollapsed ? 'collapsed' : ''}" aria-label="Workspace Sidebar">
           <div class="dash-top">
             <div class="dash-brand-row">
-              <button id="dashGoLanding" class="dash-brand-btn" title="Back to Landing Page">
+              <button id="dashGoLanding" class="dash-brand-btn" title="NullStudio Dashboard">
                 <img src="/icon.svg" alt="NullStudio" width="24" height="24" />
                 <span class="dash-label">Null<span style="color:var(--accent-primary);">Studio</span></span>
               </button>
@@ -279,7 +310,10 @@ export class DashboardView {
                   <div style="font-weight:600;font-size:0.9rem;">${b.name}</div>
                   <div style="font-size:0.78rem;color:var(--text-muted);">Workspace: ${b.workspace} • Updated ${b.updatedAt}</div>
                 </div>
-                <button class="btn-obs-ghost dash-open-board-btn" data-board="${b.id}">Open →</button>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <button class="btn-obs-ghost dash-open-board-btn" data-board="${b.id}">Open →</button>
+                  <button class="btn-obs-ghost btn-obs-icon dash-delete-board-btn" data-board="${b.id}" title="Delete board" aria-label="Delete ${b.name}">${DASH_ICONS.trash}</button>
+                </div>
               </div>
             `
             )
@@ -340,6 +374,9 @@ export class DashboardView {
                 .map(
                   (b) => `
                   <div class="board-card dash-open-board-btn" data-board="${b.id}">
+                    <button class="board-delete-btn dash-delete-board-btn" data-board="${b.id}" title="Delete board" aria-label="Delete ${b.name}">
+                      ${DASH_ICONS.trash}
+                    </button>
                     <div class="board-thumb">room://${b.id}</div>
                     <div>
                       <div style="font-weight:600;font-size:0.95rem;">${b.name}</div>
@@ -404,6 +441,14 @@ export class DashboardView {
       el.addEventListener('click', () => {
         const id = el.getAttribute('data-board');
         if (id) this.callbacks.onOpenBoard(id);
+      });
+    });
+
+    this.container.querySelectorAll('.dash-delete-board-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.getAttribute('data-board');
+        if (id) void this.deleteBoard(id);
       });
     });
 

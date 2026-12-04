@@ -1038,29 +1038,42 @@ export class CanvasEngine implements CanvasController {
       if (this.textLayoutCache.size > 4000) {
         this.textLayoutCache.clear();
       }
-      const words = text.split(/\s+/);
+      const paragraphs = text.split('\n');
       const lines: string[] = [];
-      let line = '';
       let currentY = 0;
       let truncated = false;
 
-      for (let n = 0; n < words.length; n++) {
-        const testLine = line + words[n] + ' ';
-        if (this.ctx.measureText(testLine).width > maxWidth && n > 0) {
-          lines.push(line);
-          line = words[n] + ' ';
-          currentY += lineHeight;
-          if (currentY + lineHeight > maxHeight) {
-            truncated = true;
-            break;
+      for (let p = 0; p < paragraphs.length && !truncated; p++) {
+        const words = paragraphs[p].split(/\s+/);
+        let line = '';
+
+        for (let n = 0; n < words.length; n++) {
+          const word = words[n];
+          const testLine = line ? `${line} ${word}` : word;
+          if (this.ctx.measureText(testLine).width > maxWidth && line) {
+            lines.push(line);
+            line = word;
+            currentY += lineHeight;
+            if (currentY + lineHeight > maxHeight) {
+              truncated = true;
+              break;
+            }
+          } else {
+            line = testLine;
           }
-        } else {
-          line = testLine;
+        }
+
+        if (!truncated) {
+          lines.push(line);
+          if (p < paragraphs.length - 1) {
+            currentY += lineHeight;
+            if (currentY + lineHeight > maxHeight) {
+              truncated = true;
+            }
+          }
         }
       }
-      if (!truncated) {
-        lines.push(line);
-      } else {
+      if (truncated) {
         lines.push('...');
       }
       layout = { lines, truncated };
