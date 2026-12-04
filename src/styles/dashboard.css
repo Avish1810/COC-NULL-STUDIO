@@ -1,0 +1,276 @@
+/* =====================================================================
+   OBSIDIAN STUDIO — Application Dashboard Styles
+   ===================================================================== */
+
+.dash-root {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  background: var(--bg-app);
+  color: var(--text-main);
+  overflow: hidden;
+}
+
+.dash-sidebar {
+  width: 248px;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 12px;
+  transition: width 0.2s ease, padding 0.2s ease;
+  flex-shrink: 0;
+}
+
+.dash-sidebar.collapsed {
+  width: 66px;
+  padding: 14px 8px;
+}
+
+.dash-sidebar.collapsed .dash-label,
+.dash-sidebar.collapsed .dash-ws-meta,
+.dash-sidebar.collapsed .dash-user-meta {
+  display: none;
+}
+
+.dash-top {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dash-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px;
+}
+
+.dash-brand-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: none;
+  border: none;
+  color: var(--text-main);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.dash-collapse-btn {
+  background: var(--bg-app);
+  border: 1px solid var(--border-default);
+  color: var(--text-muted);
+  border-radius: 6px;
+  width: 26px;
+  height: 26px;
+  cursor: pointer;
+}
+.dash-collapse-btn:hover {
+  color: var(--text-main);
+  border-color: var(--accent-primary);
+}
+
+.dash-ws-switcher {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--bg-app);
+  border: 1px solid var(--border-default);
+  border-radius: 9px;
+  cursor: pointer;
+  color: var(--text-main);
+  width: 100%;
+  text-align: left;
+}
+.dash-ws-switcher:hover {
+  border-color: var(--accent-primary);
+}
+
+.dash-ws-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--accent-primary);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dash-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dash-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.dash-nav-item:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-main);
+}
+.dash-nav-item.active {
+  background: rgba(139, 92, 246, 0.14);
+  color: var(--text-main);
+  border-color: rgba(139, 92, 246, 0.35);
+}
+
+.dash-user-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-top: 1px solid var(--border-default);
+  padding-top: 12px;
+}
+
+.dash-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.dash-topbar {
+  height: 58px;
+  border-bottom: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  gap: 16px;
+}
+
+.dash-search-wrap {
+  flex: 1;
+  max-width: 420px;
+  position: relative;
+}
+
+.dash-search-input {
+  width: 100%;
+  background: var(--bg-app);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-family: inherit;
+  outline: none;
+}
+.dash-search-input:focus {
+  border-color: var(--accent-primary);
+}
+
+.dash-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+}
+
+.dash-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px;
+}
+
+.dash-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dash-boards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.board-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.board-card:hover {
+  border-color: var(--text-muted);
+}
+
+.board-thumb {
+  height: 112px;
+  border-radius: 8px;
+  background-color: var(--bg-app);
+  background-image: radial-gradient(rgba(146, 144, 159, 0.2) 1px, transparent 1px);
+  background-size: 16px 16px;
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.board-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.dash-notif-popover {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  width: 300px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  padding: 12px;
+  z-index: 60;
+}
+
+.dash-empty-state {
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-default);
+  border-radius: 12px;
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--text-muted);
+}
