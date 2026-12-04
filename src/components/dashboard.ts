@@ -1,6 +1,6 @@
 import { TEMPLATES_GALLERY } from '../templates/gallery';
 import { getTheme, toggleTheme } from '../utils/theme';
-import { initMagneticControls } from '../utils/motion';
+import { initCardHoverEffects } from '../utils/motion';
 
 export interface BoardRecord {
   id: string;
@@ -18,7 +18,7 @@ export interface DashboardCallbacks {
 
 const BOARDS_STORAGE_KEY = 'obsidian-studio-boards';
 const USER_STORAGE_KEY = 'obsidian-studio-user';
-const WORKSPACES = ['Obsidian Core', 'Architecture Lab', 'Sprint Planning'];
+const WORKSPACES = ['Core Studio', 'Architecture Lab', 'Sprint Planning'];
 
 const DASH_ICONS = {
   recent: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>',
@@ -28,7 +28,9 @@ const DASH_ICONS = {
   settings: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
   sun: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
   moon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
-  bell: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>'
+  bell: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+  chevronLeft: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+  chevronRight: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>'
 };
 
 export class DashboardView {
@@ -41,6 +43,7 @@ export class DashboardView {
   private showNotifications = false;
   private boards: BoardRecord[] = [];
   private isLoading = true;
+  private cleanupCardHover: (() => void) | null = null;
 
   constructor(container: HTMLElement, callbacks: DashboardCallbacks) {
     this.container = container;
@@ -60,7 +63,7 @@ export class DashboardView {
       // ignore
     }
     return [
-      { id: 'hackathon', name: 'Clan War Room', workspace: 'Obsidian Core', updatedAt: 'Just now', shared: true, role: 'editor' },
+      { id: 'hackathon', name: 'Architecture Board', workspace: 'Core Studio', updatedAt: 'Just now', shared: true, role: 'editor' },
       { id: 'architecture-sprint', name: 'System Architecture DAG', workspace: 'Architecture Lab', updatedAt: '2h ago', shared: true, role: 'editor' },
       { id: 'q4-roadmap', name: 'Q4 Product Roadmap', workspace: 'Sprint Planning', updatedAt: 'Yesterday', shared: false, role: 'owner' }
     ];
@@ -133,11 +136,11 @@ export class DashboardView {
           <div class="dash-top">
             <div class="dash-brand-row">
               <button id="dashGoLanding" class="dash-brand-btn" title="Back to Landing Page">
-                <img src="/icon.svg" alt="Obsidian Studio" width="24" height="24" />
-                <span class="dash-label">Obsidian Studio</span>
+                <img src="/icon.svg" alt="NullStudio" width="24" height="24" />
+                <span class="dash-label">Null<span style="color:var(--accent-primary);">Studio</span></span>
               </button>
-              <button id="dashCollapseSidebar" class="dash-collapse-btn" title="Collapse sidebar">
-                ${this.sidebarCollapsed ? '→' : '←'}
+              <button id="dashCollapseSidebar" class="dash-collapse-btn" title="Collapse sidebar" aria-label="Collapse sidebar">
+                ${this.sidebarCollapsed ? DASH_ICONS.chevronRight : DASH_ICONS.chevronLeft}
               </button>
             </div>
 
@@ -152,28 +155,28 @@ export class DashboardView {
 
             <nav class="dash-nav">
               <button class="dash-nav-item ${this.activeTab === 'recent' ? 'active' : ''}" data-tab="recent">
-                <span style="display:inline-flex;width:18px;justify-content:center;">${DASH_ICONS.recent}</span><span class="dash-label">Recent Boards</span>
+                <span style="display:inline-flex;width:16px;justify-content:center;">${DASH_ICONS.recent}</span><span class="dash-label">Recent boards</span>
               </button>
               <button class="dash-nav-item ${this.activeTab === 'shared' ? 'active' : ''}" data-tab="shared">
-                <span style="display:inline-flex;width:18px;justify-content:center;">${DASH_ICONS.shared}</span><span class="dash-label">Shared Boards</span>
+                <span style="display:inline-flex;width:16px;justify-content:center;">${DASH_ICONS.shared}</span><span class="dash-label">Shared boards</span>
               </button>
               <button class="dash-nav-item ${this.activeTab === 'activity' ? 'active' : ''}" data-tab="activity">
-                <span style="display:inline-flex;width:18px;justify-content:center;">${DASH_ICONS.activity}</span><span class="dash-label">Team Activity</span>
+                <span style="display:inline-flex;width:16px;justify-content:center;">${DASH_ICONS.activity}</span><span class="dash-label">Team activity</span>
               </button>
               <button class="dash-nav-item ${this.activeTab === 'templates' ? 'active' : ''}" data-tab="templates">
-                <span style="display:inline-flex;width:18px;justify-content:center;">${DASH_ICONS.templates}</span><span class="dash-label">Template Gallery</span>
+                <span style="display:inline-flex;width:16px;justify-content:center;">${DASH_ICONS.templates}</span><span class="dash-label">Templates</span>
               </button>
               <button class="dash-nav-item ${this.activeTab === 'settings' ? 'active' : ''}" data-tab="settings">
-                <span style="display:inline-flex;width:18px;justify-content:center;">${DASH_ICONS.settings}</span><span class="dash-label">Settings</span>
+                <span style="display:inline-flex;width:16px;justify-content:center;">${DASH_ICONS.settings}</span><span class="dash-label">Settings</span>
               </button>
             </nav>
           </div>
 
           <div class="dash-user-card">
-            <div class="dash-ws-avatar" style="background:var(--accent-primary);">${userName[0]?.toUpperCase() || 'A'}</div>
+            <div class="dash-ws-avatar">${userName[0]?.toUpperCase() || 'A'}</div>
             <div class="dash-user-meta">
-              <div style="font-size:0.82rem;font-weight:600;">${userName}</div>
-              <div style="font-size:0.7rem;color:var(--accent-success);">● CRDT Ready</div>
+              <div style="font-size:0.8125rem;font-weight:500;">${userName}</div>
+              <div style="font-size:0.75rem;color:var(--accent-success);display:flex;align-items:center;gap:6px;"><span style="width:6px;height:6px;border-radius:50%;background:var(--accent-success);"></span>CRDT ready</div>
             </div>
           </div>
         </aside>
@@ -182,21 +185,21 @@ export class DashboardView {
         <div class="dash-main">
           <header class="dash-topbar">
             <div class="dash-search-wrap">
-              <input id="dashSearchInput" class="dash-search-input" type="search" placeholder="Search boards or templates" value="${this.searchQuery}" aria-label="Search boards or templates" />
+              <input id="dashSearchInput" class="dash-search-input" type="search" placeholder="Search" value="${this.searchQuery}" aria-label="Search boards or templates" />
             </div>
             <div class="dash-topbar-actions">
-              <button id="dashThemeBtn" class="btn-obs-ghost" title="Toggle Dark/Light Theme">${isDark ? DASH_ICONS.sun : DASH_ICONS.moon}</button>
-              <button id="dashNotifBtn" class="btn-obs-ghost" title="Notifications">${DASH_ICONS.bell}</button>
-              <button id="dashNewBoardBtn" class="btn-obs-primary btn-magnetic">+ New Board</button>
+              <button id="dashThemeBtn" class="btn-obs-ghost btn-obs-icon" title="Toggle theme" aria-label="Toggle theme">${isDark ? DASH_ICONS.sun : DASH_ICONS.moon}</button>
+              <button id="dashNotifBtn" class="btn-obs-ghost btn-obs-icon" title="Notifications" aria-label="Notifications">${DASH_ICONS.bell}</button>
+              <button id="dashNewBoardBtn" class="btn-obs-primary">New board</button>
               ${
                 this.showNotifications
                   ? `<div class="dash-notif-popover">
-                      <div style="font-weight:600;font-size:0.84rem;margin-bottom:8px;">Notifications</div>
-                      <div style="font-size:0.78rem;color:var(--text-muted);padding:6px 0;border-bottom:1px solid var(--border-subtle);">
-                        CRDT IndexedDB persistence active for offline resilience.
+                      <div style="font-weight:500;font-size:0.875rem;margin-bottom:8px;">Notifications</div>
+                      <div style="font-size:0.78rem;color:var(--text-secondary);padding:8px 0;border-bottom:1px solid var(--border-subtle);">
+                        CRDT IndexedDB persistence active for offline edits
                       </div>
-                      <div style="font-size:0.78rem;color:var(--text-muted);padding:6px 0;">
-                        Room <strong>hackathon</strong> is ready for live collaboration.
+                      <div style="font-size:0.78rem;color:var(--text-secondary);padding:8px 0 0;">
+                        Room <strong>hackathon</strong> ready for collaboration
                       </div>
                     </div>`
                   : ''
@@ -205,16 +208,19 @@ export class DashboardView {
           </header>
 
           <main class="dash-content">
-            ${this.renderTabContent()}
+            <div class="dash-content-inner">
+              ${this.renderTabContent()}
+            </div>
           </main>
         </div>
       </div>
     `;
 
     this.bindEvents();
-    initMagneticControls(this.container);
+    this.cleanupCardHover?.();
+    this.cleanupCardHover = initCardHoverEffects(this.container);
     this.container.querySelectorAll<HTMLElement>('.dash-boards-grid > .board-card').forEach((card, idx) => {
-      card.style.animationDelay = `${Math.min(idx, 8) * 35}ms`;
+      card.style.animationDelay = `${Math.min(idx, 6) * 40}ms`;
     });
   }
 
@@ -287,24 +293,24 @@ export class DashboardView {
       return `
         <div class="dash-header-row">
           <div>
-            <h1 style="font-size:1.45rem;">Workspace Settings</h1>
-            <p style="font-size:0.85rem;color:var(--text-muted);">Manage your Obsidian Studio appearance and identity.</p>
+            <h1 style="font-size:1.75rem;font-weight:500;">Workspace settings</h1>
+            <p style="font-size:0.875rem;color:var(--text-muted);">Appearance and collaborator identity</p>
           </div>
         </div>
         <div class="obs-card" style="max-width:520px;display:flex;flex-direction:column;gap:16px;">
           <div>
-            <label for="dashUserNameInput" style="display:block;font-size:0.82rem;font-weight:600;margin-bottom:6px;">Collaborator Display Name</label>
+            <label for="dashUserNameInput" style="display:block;font-size:0.8125rem;font-weight:500;margin-bottom:8px;">Display name</label>
             <input id="dashUserNameInput" class="dash-search-input" type="text" value="${this.getUserName()}" />
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <div>
-              <div style="font-size:0.86rem;font-weight:600;">Studio Theme</div>
-              <div style="font-size:0.76rem;color:var(--text-muted);">Current: ${isDark ? 'Obsidian Dark' : 'Studio Light'}</div>
+              <div style="font-size:0.875rem;font-weight:500;">Theme</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);">${isDark ? 'Dark graphite' : 'Light graphite'}</div>
             </div>
-            <button id="dashSettingsThemeBtn" class="btn-obs-ghost">Switch to ${isDark ? 'Light' : 'Dark'}</button>
+            <button id="dashSettingsThemeBtn" class="btn-obs-ghost">Switch to ${isDark ? 'light' : 'dark'}</button>
           </div>
           <div>
-            <button id="dashSaveSettingsBtn" class="btn-obs-primary">Save Settings</button>
+            <button id="dashSaveSettingsBtn" class="btn-obs-primary">Save settings</button>
           </div>
         </div>
       `;

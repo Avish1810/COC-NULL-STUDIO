@@ -126,24 +126,26 @@ export class TelemetryHUD {
       <div class="telemetry-card" id="telemetryCard">
         <div class="hud-header">
           <div class="hud-header-left">
-            <span class="hud-title">REALTIME TELEMETRY</span>
+            <span class="hud-title">Telemetry</span>
             <div id="hudStatusBadge" class="status-pill status-connecting">
               <span class="status-dot"></span>
               <span id="hudStatusText">Connecting</span>
             </div>
             <span id="hudCollapsedSummary" class="hud-collapsed-summary">60 FPS • 16.6ms</span>
           </div>
-          <button id="btnCollapseHud" class="btn-hud-toggle" title="Minimize / Expand Telemetry HUD">▾</button>
+          <button id="btnCollapseHud" class="btn-hud-toggle" title="Minimize / Expand Telemetry HUD" aria-label="Toggle telemetry">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
         </div>
 
         <div id="hudBodyContent" class="hud-body">
           <div class="hud-metrics-row">
             <div class="hud-metric">
-              <span class="hud-label">FPS</span>
+              <span class="hud-label">Frame rate</span>
               <span id="hudFpsValue" class="hud-value hud-fps">60</span>
             </div>
             <div class="hud-metric">
-              <span class="hud-label">FRAME TIME</span>
+              <span class="hud-label">Frame time</span>
               <div class="frame-time-group">
                 <span id="hudFrameTimeValue" class="hud-value">16.6ms</span>
                 <div class="budget-bar-container" title="Budget: 16.7ms for 60fps">
@@ -156,11 +158,11 @@ export class TelemetryHUD {
           <div class="hud-stats-grid">
             <div class="hud-stat-box">
               <span class="stat-num" id="hudTotalObjects">0</span>
-              <span class="stat-lbl">Total Objects</span>
+              <span class="stat-lbl">Total</span>
             </div>
             <div class="hud-stat-box">
               <span class="stat-num" id="hudVisibleObjects">0</span>
-              <span class="stat-lbl">Visible (In View)</span>
+              <span class="stat-lbl">Visible</span>
             </div>
             <div class="hud-stat-box">
               <span class="stat-num" id="hudCulledObjects">0</span>
@@ -199,7 +201,9 @@ export class TelemetryHUD {
       e.stopPropagation();
       card?.classList.toggle('collapsed');
       if (toggleBtn) {
-        toggleBtn.textContent = card?.classList.contains('collapsed') ? '▸' : '▾';
+        toggleBtn.innerHTML = card?.classList.contains('collapsed')
+          ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>'
+          : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>';
       }
     };
     toggleBtn?.addEventListener('click', toggleCollapse);

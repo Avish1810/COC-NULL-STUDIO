@@ -92,17 +92,21 @@ export class PresentationMode {
 
     this.presentationBar.innerHTML = `
       <div class="pres-bar-left">
-        <span class="pres-badge">● Presenting</span>
+        <span class="pres-badge">Presenting</span>
         <span id="presSlideTitle" class="pres-title">Slide Title</span>
       </div>
       <div class="pres-bar-center">
-        <button id="presBtnPrev" class="pres-btn" title="Previous Slide (← / PageUp)">◀</button>
+        <button id="presBtnPrev" class="pres-btn" title="Previous slide" aria-label="Previous slide">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
         <span id="presSlideCounter" class="pres-counter">1 / ${this.slides.length}</span>
-        <button id="presBtnNext" class="pres-btn" title="Next Slide (→ / PageDown / Space)">▶</button>
+        <button id="presBtnNext" class="pres-btn" title="Next slide" aria-label="Next slide">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
       </div>
       <div class="pres-bar-right">
-        <button id="presBtnNotes" class="pres-btn-notes" title="Toggle Speaker Notes">Notes</button>
-        <button id="presBtnExit" class="pres-btn-exit" title="Exit Presentation (Esc)">✕ Exit</button>
+        <button id="presBtnNotes" class="pres-btn-notes" title="Speaker notes">Notes</button>
+        <button id="presBtnExit" class="pres-btn-exit" title="Exit presentation (Esc)">Exit</button>
       </div>
     `;
 

@@ -53,6 +53,7 @@ class CollaborativeCanvasApp {
   private landingPage: LandingPage | null = null;
   private dashboardView: DashboardView | null = null;
   private launchReel: LaunchReel | null = null;
+  private reelCleanupTimerId: number | null = null;
 
   // Merged peer presence maps (WebSocket + Dual Mode + 1,000-worker simulation)
   private primaryWsPeers = new Map<number, UserPresence>();
@@ -87,14 +88,48 @@ class CollaborativeCanvasApp {
   private playLaunchReel(): void {
     const container = document.getElementById('launchReelContainer');
     if (!container) return;
+
+    if (this.reelCleanupTimerId !== null) {
+      window.clearTimeout(this.reelCleanupTimerId);
+      this.reelCleanupTimerId = null;
+    }
+
+    const landingEl = document.getElementById('landingView');
+    const landingRoot = landingEl?.querySelector('.landing-root') as HTMLElement | null;
+    if (landingRoot) {
+      landingRoot.scrollTop = 0;
+    }
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (landingEl && !reducedMotion) {
+      landingEl.classList.remove('page-transition-enter', 'is-reel-entering', 'is-quick-enter');
+      landingEl.classList.add('is-reel-staged');
+    }
+
     this.launchReel = new LaunchReel(container, {
-      onComplete: () => {
-        const landingEl = document.getElementById('landingView');
-        if (landingEl) {
-          landingEl.classList.remove('page-transition-enter');
-          void landingEl.offsetWidth;
-          landingEl.classList.add('page-transition-enter');
+      onTransitionStart: (skipped) => {
+        if (!landingEl) return;
+        if (this.reelCleanupTimerId !== null) {
+          window.clearTimeout(this.reelCleanupTimerId);
+          this.reelCleanupTimerId = null;
         }
+        landingEl.classList.remove('is-reel-staged', 'is-reel-entering', 'is-quick-enter', 'page-transition-enter');
+        if (reducedMotion) return;
+        void landingEl.offsetWidth;
+        landingEl.classList.add('is-reel-entering');
+        if (skipped) {
+          landingEl.classList.add('is-quick-enter');
+        }
+      },
+      onComplete: () => {
+        if (!landingEl) return;
+        landingEl.classList.remove('is-reel-staged');
+        this.reelCleanupTimerId = window.setTimeout(() => {
+          this.reelCleanupTimerId = null;
+          if (!landingEl.classList.contains('is-reel-staged')) {
+            landingEl.classList.remove('is-reel-entering', 'is-quick-enter');
+          }
+        }, 1100);
       }
     });
     this.launchReel.start();
@@ -105,6 +140,10 @@ class CollaborativeCanvasApp {
     const dashEl = document.getElementById('dashboardView');
     const canvasEl = document.getElementById('canvasView');
     if (!landingEl || !dashEl || !canvasEl) return;
+
+    if (view !== 'landing') {
+      landingEl.classList.remove('is-reel-staged', 'is-reel-entering', 'is-quick-enter');
+    }
 
     landingEl.style.display = view === 'landing' ? 'block' : 'none';
     dashEl.style.display = view === 'dashboard' ? 'block' : 'none';

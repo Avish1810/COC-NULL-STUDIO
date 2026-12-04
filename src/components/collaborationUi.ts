@@ -35,7 +35,7 @@ export class CollaborationUi {
       {
         id: 'notif_welcome',
         timestamp: Date.now() - 60000,
-        title: 'Welcome to CollabCanvas 2.0',
+        title: 'NullStudio workspace ready',
         message: 'Real-time offline-first workspace ready. Offline edits merge deterministically.',
         type: 'system',
         read: false
@@ -293,7 +293,7 @@ export class CollaborationUi {
             : `
           <div class="voting-active-card">
             <div class="voting-status-header">
-              <span class="badge-active-vote">● Active Session</span>
+              <span class="badge-active-vote">Active session</span>
               <button id="btnEndVoting" class="btn-danger-sm">End Session</button>
             </div>
             <h4 class="mt-2">${session.title}</h4>
@@ -304,7 +304,7 @@ export class CollaborationUi {
             <h5 class="leaderboard-title">Live Results &amp; Leaderboard</h5>
             ${
               rankings.length === 0
-                ? '<p class="text-muted text-center py-3">No votes cast yet. Distribute your votes below!</p>'
+                ? '<p class="text-muted text-center py-3">No votes cast yet.</p>'
                 : rankings
                     .map(
                       (r, idx) => `

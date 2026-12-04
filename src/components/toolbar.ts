@@ -98,16 +98,17 @@ export class CollaborativeToolbar {
   private render(): void {
     this.container.innerHTML = `
       <div class="toolbar-wrapper">
-        <!-- Logo & Branding (Obsidian Studio) -->
+        <!-- Logo & Branding (NullStudio) -->
         <div class="brand-section">
-          <button id="btnBackToDashboard" class="btn-action btn-icon-only" title="Back to Dashboard" aria-label="Back to Dashboard">←</button>
-          <div class="brand-logo" title="Clash of Commit 4K — Obsidian Studio">
-            <img src="/icon.svg" alt="Clash of Commit 4K" class="brand-crest-img" width="24" height="24" />
-            <span class="brand-text coc-display">Obsidian <span class="accent-gold">Studio</span></span>
-            <span class="brand-ver-pill">4K</span>
+          <button id="btnBackToDashboard" class="btn-action btn-icon-only" title="Back to dashboard" aria-label="Back to dashboard">
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <div class="brand-logo" title="NullStudio Collaborative Canvas">
+            <img src="/icon.svg" alt="NullStudio" class="brand-crest-img" width="24" height="24" />
+            <span class="brand-text coc-display">Null<span class="accent-gold">Studio</span></span>
           </div>
-          <span class="badge-offline-first" id="brandPersistenceBadge" title="Offline-First IndexedDB Persistent">Synced</span>
-          <span class="app-title-editable" id="docTitle" contenteditable="true" title="Click to rename board">Clan War Room</span>
+          <span class="badge-offline-first" id="brandPersistenceBadge" title="Offline-first IndexedDB persistent">Synced</span>
+          <span class="app-title-editable" id="docTitle" contenteditable="true" title="Click to rename board">Architecture Board</span>
         </div>
 
         <!-- Center Tools & Direct Actions -->
@@ -115,42 +116,42 @@ export class CollaborativeToolbar {
           <!-- Creation Tools Group -->
           <div class="tools-group">
             <button class="tool-btn active" data-tool="select" title="Select & Marquee Box (V)">
-              <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" stroke-width="2"><path d="M3 3l7 18 3-7 7-3L3 3z"></path></svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l7 18 3-7 7-3L3 3z"></path></svg>
               <span>Select</span>
             </button>
 
             <button class="tool-btn" data-tool="sticky" title="Add Sticky Note (N)">
-              <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
               <span>Sticky</span>
             </button>
 
             <button class="tool-btn" data-tool="rectangle" title="Add Box / Rectangle (R)">
-              <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>
               <span>Box</span>
             </button>
 
             <button class="tool-btn" data-tool="circle" title="Add Circle (C)">
-              <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"></circle></svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle></svg>
               <span>Circle</span>
             </button>
 
             <button class="tool-btn" data-tool="text" title="Plain Text Heading (T)">
-              <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
               <span>Text</span>
             </button>
 
             <button class="tool-btn" data-tool="connector" title="Connector Arrow (L)">
-              <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
               <span>Connect</span>
             </button>
 
             <button class="tool-btn" data-tool="frame" title="Presentation Slide Frame (F)">
-              <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
               <span>Frame</span>
             </button>
 
             <button class="tool-btn" data-tool="pan" title="Pan Hand Tool (H / Space)">
-              <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-4 0v5"></path><path d="M14 10V4a2 2 0 0 0-4 0v6"></path><path d="M10 10.5V6a2 2 0 0 0-4 0v8"></path><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.83L7 15"></path></svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v5"></path><path d="M14 10V4a2 2 0 0 0-4 0v6"></path><path d="M10 10.5V6a2 2 0 0 0-4 0v8"></path><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.83L7 15"></path></svg>
               <span>Pan</span>
             </button>
           </div>
@@ -168,19 +169,19 @@ export class CollaborativeToolbar {
           <!-- History & Editing Actions -->
           <div class="history-group">
             <button id="btnUndo" class="btn-action btn-icon-only" title="User-Isolated Undo (Ctrl+Z)">
-              <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" stroke-width="2"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>
             </button>
 
             <button id="btnRedo" class="btn-action btn-icon-only" title="Redo (Ctrl+Y)">
-              <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" stroke-width="2"><path d="M21 7v6h-6"></path><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"></path></svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"></path><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"></path></svg>
             </button>
 
             <button id="btnDeleteSelected" class="btn-action btn-icon-only text-danger" title="Delete Selected (Del)">
-              <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
             </button>
 
             <button id="btnClearBoard" class="btn-action text-danger" title="Clear Entire Canvas (Ctrl+Z to undo)">
-              <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="2"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
               <span>Clear</span>
             </button>
           </div>
@@ -188,40 +189,41 @@ export class CollaborativeToolbar {
 
         <!-- Right Collaboration & Actions -->
         <div class="actions-group actions-right-section">
-          <!-- AI Assistant -->
-          <button id="btnToggleAiAssistant" class="btn-action btn-ai-sparkle" title="AI Assistant: Summarize, Mindmap, Cluster, Deduplicate">
-            <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
-            <span>AI Assist</span>
+          <!-- Synthesis Assistant -->
+          <button id="btnToggleAiAssistant" class="btn-action btn-ai-sparkle" title="Canvas Synthesis: Summarize, Mindmap, Cluster, Deduplicate">
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8"></path><path d="M8 12h8"></path></svg>
+            <span>Synthesize</span>
           </button>
 
           <!-- Layers -->
           <button id="btnToggleLayers" class="btn-action" title="Layers Panel">
-            <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
             <span>Layers</span>
           </button>
 
           <!-- Team Collaboration Dropdown -->
           <div class="team-dropdown-wrapper">
             <button id="btnTeamMenu" class="btn-action" title="Team Collaboration (Comments, Votes, Tasks, Timeline)">
-              <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-              <span>Team ▾</span>
-              <span id="navVotingBadge" class="nav-badge-pulse" style="display:none;"></span>
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              <span>Team</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              <span id="navVotingBadge" class="nav-badge-active" style="display:none;"></span>
             </button>
             <div id="teamDropdownMenu" class="team-menu-card" style="display:none;">
               <button class="team-menu-item" id="btnToggleComments">
-                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                 <span>Comments & Threads</span>
               </button>
               <button class="team-menu-item" id="btnToggleVoting">
-                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="2"><path d="M18 10V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v4"></path><rect x="4" y="10" width="16" height="10" rx="2"></rect></svg>
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v4"></path><rect x="4" y="10" width="16" height="10" rx="2"></rect></svg>
                 <span>Voting Sessions</span>
               </button>
               <button class="team-menu-item" id="btnToggleTasks">
-                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
                 <span>Task Backlog</span>
               </button>
               <button class="team-menu-item" id="btnToggleTimeline">
-                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                 <span>Activity Timeline</span>
               </button>
             </div>
@@ -229,15 +231,16 @@ export class CollaborativeToolbar {
 
           <!-- Present -->
           <button id="btnStartPresentation" class="btn-action btn-pres" title="Launch Presentation Mode">
-            <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
             <span>Present</span>
           </button>
 
           <!-- Utility & Export Dropdown -->
           <div class="export-dropdown-wrapper">
             <button id="btnExportMenu" class="btn-action" title="Export / Import Canvas">
-              <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-              <span>Export ▾</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              <span>Export</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
             <div id="exportDropdownMenu" class="export-menu-card" style="display:none;">
               <button class="export-menu-item" id="menuExportPNG">High-Res PNG</button>
@@ -254,11 +257,13 @@ export class CollaborativeToolbar {
           </div>
 
           <!-- Theme Toggle -->
-          <button id="btnToggleTheme" class="btn-action btn-icon-only" title="Toggle Dark/Light Theme" aria-label="Toggle theme">◐</button>
+          <button id="btnToggleTheme" class="btn-action btn-icon-only" title="Toggle theme" aria-label="Toggle theme">
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v18"></path><path d="M12 8l5-3"></path><path d="M12 12l6-3"></path><path d="M12 16l5-3"></path></svg>
+          </button>
 
           <!-- Share -->
           <button id="btnShareApp" class="btn-action" title="Copy shareable board URL">
-            <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
             <span>Share</span>
           </button>
         </div>
@@ -280,8 +285,8 @@ export class CollaborativeToolbar {
         <button id="ctxBtnDistributeH" class="btn-ctx" title="Distribute Horizontally">Distribute H</button>
 
         <div class="contextual-divider"></div>
-        <button id="ctxBtnBringFront" class="btn-ctx" title="Bring to Front">↑ Front</button>
-        <button id="ctxBtnSendBack" class="btn-ctx" title="Send to Back">↓ Back</button>
+        <button id="ctxBtnBringFront" class="btn-ctx" title="Bring to Front">Front</button>
+        <button id="ctxBtnSendBack" class="btn-ctx" title="Send to Back">Back</button>
         <button id="ctxBtnLock" class="btn-ctx" title="Lock Selection">Lock</button>
         <button id="ctxBtnComment" class="btn-ctx" title="Add Comment">Comment</button>
         <button id="ctxBtnTask" class="btn-ctx" title="Assign Task">Task</button>

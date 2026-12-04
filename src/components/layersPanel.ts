@@ -106,7 +106,6 @@ export class LayersPanel {
         return `
         <div class="layer-item ${el.locked ? 'locked' : ''} ${el.hidden ? 'hidden-layer' : ''}" data-layer-id="${el.id}">
           <div class="layer-item-left">
-            <span class="layer-drag-handle">⠿</span>
             <span class="layer-type-icon">${typeIcon}</span>
             <span class="layer-color-dot" style="background:${el.color}"></span>
             <span class="layer-name" title="${el.text || el.type}">${title}</span>
@@ -118,8 +117,12 @@ export class LayersPanel {
             <button class="btn-layer-action btn-hide-toggle" data-layer-id="${el.id}" title="${el.hidden ? 'Show' : 'Hide'}">
               ${el.hidden ? 'Show' : 'Hide'}
             </button>
-            <button class="btn-layer-action btn-bring-front" data-layer-id="${el.id}" title="Bring to Front">↑</button>
-            <button class="btn-layer-action btn-send-back" data-layer-id="${el.id}" title="Send to Back">↓</button>
+            <button class="btn-layer-action btn-bring-front" data-layer-id="${el.id}" title="Bring to front" aria-label="Bring to front">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            </button>
+            <button class="btn-layer-action btn-send-back" data-layer-id="${el.id}" title="Send to back" aria-label="Send to back">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
           </div>
         </div>
       `;
@@ -181,15 +184,15 @@ export class LayersPanel {
 
   private getTypeIcon(type: string): string {
     const icons: Record<string, string> = {
-      sticky: '▤',
-      rectangle: '▢',
-      circle: '○',
-      text: 'T',
-      connector: '↗',
-      frame: '◫',
-      image: '◧',
-      group: '⊞'
+      sticky: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+      rectangle: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>',
+      circle: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/></svg>',
+      text: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>',
+      connector: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
+      frame: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="14" rx="2"/></svg>',
+      image: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
+      group: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>'
     };
-    return icons[type] || '•';
+    return icons[type] || icons.rectangle;
   }
 }

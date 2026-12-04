@@ -320,11 +320,11 @@ export class AIAssistant {
       description: `Automated DAG workflow for: ${prompt}`,
       category: 'Automation',
       nodes: [
-        { type: 'rectangle', title: `⚡ 1. Trigger: ${prompt.slice(0, 25)}`, color: '#bfdbfe', x: 0, y: 0, w: 230, h: 90 },
-        { type: 'sticky', title: '⚙️ 2. Validate & Authorize', color: '#bbf7d0', x: 280, y: 0, w: 230, h: 90 },
-        { type: 'rectangle', title: '🔀 3. Process Business Logic', color: '#fef08a', x: 560, y: 0, w: 230, h: 90 },
-        { type: 'sticky', title: '💾 4. Commit to Database', color: '#fed7aa', x: 840, y: 0, w: 230, h: 90 },
-        { type: 'sticky', title: '🔔 5. Notify Channel & Client', color: '#fbcfe8', x: 1120, y: 0, w: 230, h: 90 }
+        { type: 'rectangle', title: `1. Trigger: ${prompt.slice(0, 25)}`, color: '#bfdbfe', x: 0, y: 0, w: 230, h: 90 },
+        { type: 'sticky', title: '2. Validate & Authorize', color: '#bbf7d0', x: 280, y: 0, w: 230, h: 90 },
+        { type: 'rectangle', title: '3. Process Business Logic', color: '#fef08a', x: 560, y: 0, w: 230, h: 90 },
+        { type: 'sticky', title: '4. Commit to Database', color: '#fed7aa', x: 840, y: 0, w: 230, h: 90 },
+        { type: 'sticky', title: '5. Notify Channel & Client', color: '#fbcfe8', x: 1120, y: 0, w: 230, h: 90 }
       ],
       connections: [
         { fromIndex: 0, toIndex: 1 },

@@ -589,9 +589,9 @@ export class CanvasEngine implements CanvasController {
     this.ctx.save();
     this.ctx.scale(dpr, dpr);
 
-    // Canvas Background (Obsidian Studio Dark / Light)
+    // Canvas Background (Graphite Dark / Light)
     const isDark = getTheme() === 'dark';
-    this.ctx.fillStyle = isDark ? '#101014' : '#F4F4F8';
+    this.ctx.fillStyle = isDark ? '#111214' : '#FAFAFA';
     this.ctx.fillRect(0, 0, w, h);
     this.drawDotGrid(w, h);
 

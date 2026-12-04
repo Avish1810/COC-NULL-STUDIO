@@ -7,8 +7,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
       manifest: {
-        name: 'Collaborative Canvas',
-        short_name: 'CollabCanvas',
+        name: 'NullStudio',
+        short_name: 'NullStudio',
         description: 'High-Performance Offline-First Collaborative Canvas with CRDT & Telemetry',
         theme_color: '#0f172a',
         background_color: '#080c16',

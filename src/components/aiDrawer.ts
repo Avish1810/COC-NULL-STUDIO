@@ -47,7 +47,7 @@ export class AiDrawer {
     drawer.innerHTML = `
       <div class="drawer-header">
         <div class="drawer-title">
-          <h3>AI Canvas Intelligence</h3>
+          <h3>Canvas Synthesis</h3>
         </div>
         <button id="btnCloseAiDrawer" class="btn-close-drawer">&times;</button>
       </div>
@@ -81,7 +81,7 @@ export class AiDrawer {
             <h4>Generate Mind Map</h4>
             <p class="text-muted">Enter any topic or problem to generate a structured mind map with auto-positioned connectors.</p>
             <div class="form-group mt-2">
-              <input type="text" id="txtMindmapTopic" class="input-form" placeholder="e.g. AI-Powered Healthcare Application" value="Distributed Offline-First Architecture" />
+              <input type="text" id="txtMindmapTopic" class="input-form" placeholder="Topic" value="Distributed Offline-First Architecture" />
             </div>
             <button id="btnAiGenerateMindmap" class="btn-primary w-100 mt-3">Generate Mind Map on Canvas</button>
           </div>
@@ -202,7 +202,7 @@ export class AiDrawer {
               )
               .join('')}
           `;
-          this.callbacks.onShowToast('Sticky notes organized into semantic clusters on canvas!', 'success');
+          this.callbacks.onShowToast('Sticky notes organized into semantic clusters', 'success');
         }
       }
     });
@@ -215,7 +215,7 @@ export class AiDrawer {
       if (output) {
         output.style.display = 'block';
         if (duplicates.length === 0) {
-          output.innerHTML = '<p class="text-success py-2">✓ Zero duplicates detected. All board notes are unique!</p>';
+          output.innerHTML = '<p class="text-success py-2">Zero duplicates detected. All board notes are unique.</p>';
         } else {
           output.innerHTML = `
             <h5>Found ${duplicates.length} Near-Duplicate Notes:</h5>
@@ -244,7 +244,7 @@ export class AiDrawer {
               if (dup) {
                 this.store.updateElementText(dup.originalId, dup.suggestedMerge);
                 this.store.deleteElement(dup.duplicateId);
-                this.callbacks.onShowToast('Combined duplicate notes into merged note!', 'success');
+                this.callbacks.onShowToast('Combined duplicate notes into merged note', 'success');
                 b.closest('.duplicate-card')?.remove();
               }
             });
@@ -264,7 +264,7 @@ export class AiDrawer {
           output.innerHTML = '<p class="text-muted">No explicit task keywords found in board notes.</p>';
         } else {
           output.innerHTML = `
-            <h5>Extracted Tasks (${tasks.length}) — Pending Approval:</h5>
+            <h5>Extracted tasks (${tasks.length})</h5>
             ${tasks
               .map(
                 (t) => `
@@ -289,8 +289,8 @@ export class AiDrawer {
                 this.store.setElementTask(elements[i].id, t);
               }
             });
-            this.callbacks.onShowToast(`Approved and assigned ${this.extractedTasks.length} tasks!`, 'success');
-            output.innerHTML = '<p class="text-success py-2">✓ All tasks approved and active on canvas!</p>';
+            this.callbacks.onShowToast(`Approved and assigned ${this.extractedTasks.length} tasks`, 'success');
+            output.innerHTML = '<p class="text-success py-2">All tasks approved and active on canvas.</p>';
           });
         }
       }

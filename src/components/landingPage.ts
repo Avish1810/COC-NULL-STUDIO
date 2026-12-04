@@ -1,6 +1,6 @@
 import { TEMPLATES_GALLERY } from '../templates/gallery';
 import { getTheme, toggleTheme } from '../utils/theme';
-import { initScrollReveals, initMagneticControls } from '../utils/motion';
+import { initScrollReveals, initCardHoverEffects, initScrollProgress } from '../utils/motion';
 
 export interface LandingPageCallbacks {
   onCreateWorkspace: () => void;
@@ -23,6 +23,7 @@ const ICONS = {
 export class LandingPage {
   private container: HTMLElement;
   private callbacks: LandingPageCallbacks;
+  private cleanupMotion: Array<() => void> = [];
 
   constructor(container: HTMLElement, callbacks: LandingPageCallbacks) {
     this.container = container;
@@ -36,270 +37,234 @@ export class LandingPage {
 
     this.container.innerHTML = `
       <div class="landing-root">
-        <!-- Navigation -->
         <nav class="landing-nav" aria-label="Primary Navigation">
           <div class="landing-nav-inner">
             <a href="#top" class="landing-brand">
-              <img src="/icon.svg" alt="Clash of Commit 4K" width="24" height="24" />
-              <span>Clash of Commit 4K</span>
+              <img src="/icon.svg" alt="NullStudio" width="24" height="24" />
+              <span class="brand-wordmark">Null<span class="brand-wordmark-accent">Studio</span></span>
             </a>
 
             <div class="landing-nav-links">
               <a href="#features">Features</a>
               <a href="#architecture">Specifications</a>
-              <a href="#ai-intelligence">AI Intelligence</a>
+              <a href="#ai-intelligence">Intelligence</a>
               <a href="#collaboration">Collaboration</a>
               <a href="#templates">Templates</a>
             </div>
 
             <div class="landing-nav-actions">
-              <button id="landingReplayIntro" class="btn-obs-ghost" title="Replay Launch Animation">Replay Intro</button>
-              <button id="landingThemeToggle" class="btn-obs-ghost" title="Toggle Dark/Light Theme" aria-label="Toggle theme">
+              <button id="landingReplayIntro" class="nav-text-link" title="Replay launch intro">Replay intro</button>
+              <button id="landingBtnDashboard" class="nav-text-link">Dashboard</button>
+              <button id="landingThemeToggle" class="btn-obs-ghost btn-obs-icon" title="Toggle theme" aria-label="Toggle theme">
                 ${isDark ? ICONS.sun : ICONS.moon}
-                <span>${isDark ? 'Light' : 'Dark'}</span>
               </button>
-              <button id="landingBtnDashboard" class="btn-obs-ghost">Dashboard</button>
-              <button id="landingBtnCreateNav" class="btn-obs-primary">Enter Workspace</button>
+              <button id="landingBtnCreateNav" class="btn-obs-primary">Open workspace</button>
             </div>
           </div>
+          <div class="landing-scroll-progress" aria-hidden="true"></div>
         </nav>
 
-        <!-- Hero Section -->
         <section id="top" class="landing-section landing-hero">
           <div class="hero-split">
             <div class="hero-animate-in">
-              <div class="hero-eyebrow morph-pill">
-                <span class="hero-dot-live"></span>
-                <span>Yjs CRDT • SpatialGrid 60 FPS • DAG Engine</span>
-              </div>
               <h1 class="hero-title">
-                <span class="mask-rise-wrap"><span class="mask-rise-line">Where Ideas Become</span></span><br>
-                <span class="mask-rise-wrap"><span class="mask-rise-line delay-1">Collective Intelligence</span></span>
+                <span class="mask-rise-wrap"><span class="mask-rise-line">Offline-first canvas for</span></span><br>
+                <span class="mask-rise-wrap"><span class="mask-rise-line delay-1">CRDT diagrams and DAGs</span></span>
               </h1>
               <p class="hero-subtitle">
-                An offline-first collaborative canvas built for 10,000+ objects at 60 FPS,
-                deterministic CRDT conflict resolution, executable workflows, and local-first AI synthesis.
+                NullStudio renders 10,000+ objects at 60 fps, merges peer edits with Yjs, and runs topological node workflows directly from the board.
               </p>
               <div class="hero-cta-row">
-                <button id="landingHeroCreate" class="btn-obs-primary btn-magnetic">Create Workspace</button>
-                <a href="#features" class="btn-obs-ghost" style="text-decoration:none;">Explore Features</a>
+                <button id="landingHeroCreate" class="btn-obs-primary">Open workspace</button>
+                <a href="#features" class="btn-obs-ghost" style="text-decoration:none;">Explore features</a>
               </div>
             </div>
 
-            <!-- Real Product Canvas Preview -->
-            <div class="hero-canvas-frame hero-animate-in-delay" aria-label="Collaborative canvas preview">
+            <div class="hero-canvas-frame hero-animate-in-delay" aria-label="NullStudio collaborative canvas preview">
               <div class="preview-topbar">
                 <div class="preview-dots"><span></span><span></span><span></span></div>
-                <div class="preview-room-pill">room: architecture-sprint</div>
-                <div class="preview-room-pill" style="color:var(--accent-success);">60 FPS • Synced</div>
+                <div class="preview-room-pill">room://architecture-sprint</div>
+                <div class="preview-room-pill">3 nodes • 60 fps</div>
               </div>
               <div class="preview-stage">
                 <svg width="100%" height="100%" style="position:absolute;inset:0;pointer-events:none;">
-                  <path class="dag-flow-line" d="M 212 88 C 250 88, 255 152, 294 152" stroke="#8B5CF6" stroke-width="1.5" fill="none"/>
-                  <path class="dag-flow-line" d="M 386 198 C 386 226, 260 226, 260 248" stroke="#22D3EE" stroke-width="1.5" fill="none"/>
+                  <defs>
+                    <marker id="heroArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-primary)" />
+                    </marker>
+                  </defs>
+                  <path d="M 224 88 C 256 88, 260 144, 296 144" stroke="var(--accent-primary)" stroke-width="1.5" fill="none" marker-end="url(#heroArrow)"/>
+                  <path d="M 394 196 C 394 232, 272 216, 272 248" stroke="var(--text-muted)" stroke-width="1.5" fill="none" marker-end="url(#heroArrow)"/>
                 </svg>
 
-                <div class="preview-node" style="left:28px;top:40px;">
-                  <div class="preview-node-tag" style="display:flex;align-items:center;gap:6px;"><span class="morph-badge-shape"></span>Trigger • Webhook</div>
-                  <div class="preview-node-title">PR Merged Event</div>
+                <div class="preview-node" data-coords="x: 28, y: 40" style="left:28px;top:40px;">
+                  <div class="preview-node-tag"><span class="preview-status-dot"></span>Trigger</div>
+                  <div class="preview-node-title">PR Merged Webhook</div>
                   <div class="preview-node-desc">Validates payload and runs Kahn topological sort</div>
                 </div>
 
-                <div class="preview-node selected" style="left:294px;top:110px;">
-                  <div class="preview-node-tag" style="color:var(--accent-primary);display:flex;align-items:center;gap:6px;"><span class="morph-badge-shape"></span>AI Synthesis</div>
+                <div class="preview-node selected" data-coords="x: 296, y: 100" style="left:296px;top:100px;">
+                  <div class="preview-node-tag" style="color:var(--accent-primary);"><span class="preview-status-dot"></span>Synthesis</div>
                   <div class="preview-node-title">Cluster &amp; Extract Tasks</div>
                   <div class="preview-node-desc">Groups notes into Kanban action items inside Y.Doc</div>
                 </div>
 
-                <div class="preview-node" style="left:168px;top:216px;">
-                  <div class="preview-node-tag" style="color:var(--accent-success);display:flex;align-items:center;gap:6px;"><span class="morph-badge-shape"></span>Synced • CRDT</div>
-                  <div class="preview-node-title">Conflict Badge</div>
-                  <div class="preview-node-desc">Deterministic merge with 1-click restore</div>
+                <div class="preview-node" data-coords="x: 172, y: 248" style="left:172px;top:248px;">
+                  <div class="preview-node-tag"><span class="preview-status-dot" style="background:var(--accent-success);"></span>Synced</div>
+                  <div class="preview-node-title">CRDT Merge Check</div>
+                  <div class="preview-node-desc">Deterministic state convergence with 1-click restore</div>
                 </div>
 
-                <div class="preview-cursor" style="left:256px;top:64px;">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="#8B5CF6"><path d="M3 3l7 18 3-7 7-3L3 3z"/></svg>
-                  <span class="cursor-label" style="background:#8B5CF6;">Alice</span>
+                <div class="preview-cursor" style="left:252px;top:52px;">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="#3B82F6"><path d="M3 3l7 18 3-7 7-3L3 3z"/></svg>
+                  <span class="cursor-label" style="background:#3B82F6;">Alice</span>
                 </div>
 
-                <div class="preview-cursor" style="left:412px;top:236px;">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="#0891B2"><path d="M3 3l7 18 3-7 7-3L3 3z"/></svg>
-                  <span class="cursor-label" style="background:#0891B2;">Bob</span>
+                <div class="preview-cursor" style="left:416px;top:248px;">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="#16A34A"><path d="M3 3l7 18 3-7 7-3L3 3z"/></svg>
+                  <span class="cursor-label" style="background:#16A34A;">Bob</span>
+                </div>
+
+                <div class="preview-coords-bar">
+                  <span>100%</span>
+                  <span id="previewCoordsReadout">x: 296, y: 100</span>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- Features Showcase -->
         <section id="features" class="landing-section">
-          <div data-reveal>
-            <div class="section-kicker">Core Architecture</div>
-            <h2 class="section-heading">Engineered for Speed, Scale, and Zero Data Loss</h2>
-            <p class="section-lead">
-              Every interaction runs optimistically at 60 FPS with a 2D Spatial Grid index while Yjs CRDTs
-              and append-only binary journals guarantee durability offline and online.
+          <div>
+            <div class="section-kicker" data-reveal-lines data-line-delay="0">Architecture</div>
+            <h2 class="section-heading" data-reveal-lines data-line-delay="60">Built for speed, scale, and offline durability</h2>
+            <p class="section-lead" data-reveal-lines data-line-delay="140">
+              Every interaction runs optimistically with a 2D Spatial Grid index while Yjs CRDTs and append-only binary journals preserve edits offline and online.
             </p>
           </div>
           <div class="grid-3" data-reveal data-stagger>
             <div class="obs-card">
               <div class="obs-card-icon">${ICONS.grid}</div>
-              <h3>60 FPS Spatial Grid</h3>
-              <p>O(1) viewport frustum culling across 10,000+ objects with offscreen-cached dot grids and minimap radar.</p>
+              <h3>Spatial grid culling</h3>
+              <p>Constant-time viewport culling across 10,000+ objects with offscreen-cached dot grids and minimap radar.</p>
             </div>
             <div class="obs-card">
               <div class="obs-card-icon">${ICONS.sync}</div>
-              <h3>Yjs CRDT &amp; Isolated Undo</h3>
-              <p>Character-level Y.Text merging, soft-tombstone deletion, and user-scoped Ctrl+Z that never touches peer edits.</p>
+              <h3>Yjs CRDT and isolated undo</h3>
+              <p>Character-level Y.Text merging, soft-tombstone deletion, and user-scoped Ctrl+Z that leaves peer edits untouched.</p>
             </div>
             <div class="obs-card">
               <div class="obs-card-icon">${ICONS.workflow}</div>
-              <h3>Executable DAG Workflows</h3>
-              <p>Topological execution via Kahn's algorithm, cycle detection, Dry-Run vs Live HTTP, Chaos mode, and DLQ replay.</p>
+              <h3>Runnable DAG workflows</h3>
+              <p>Topological execution via Kahn's algorithm, cycle detection, dry-run vs live HTTP, chaos mode, and DLQ replay.</p>
             </div>
             <div class="obs-card">
               <div class="obs-card-icon">${ICONS.diagram}</div>
-              <h3>Precision Diagramming</h3>
-              <p>8-point resize, rotation, marquee selection, smart alignment guides, snap-to-grid, and straight/elbow/curved connectors.</p>
+              <h3>Precision diagramming</h3>
+              <p>Eight-point resize, rotation, marquee selection, alignment guides, snap-to-grid, and straight, elbow, or curved connectors.</p>
             </div>
             <div class="obs-card">
               <div class="obs-card-icon">${ICONS.database}</div>
-              <h3>Offline-First Persistence</h3>
-              <p>Browser IndexedDB persistence paired with server-side append-only .bin journals and automatic snapshot compaction.</p>
+              <h3>Offline-first persistence</h3>
+              <p>Browser IndexedDB persistence paired with server-side append-only .bin journals and snapshot compaction.</p>
             </div>
             <div class="obs-card">
               <div class="obs-card-icon">${ICONS.export}</div>
-              <h3>Multi-Format Portability</h3>
-              <p>Export boards to Vector SVG, High-Res PNG, Printable PDF, Markdown, Schema v2 JSON, and Jira/Linear-ready CSV.</p>
+              <h3>Multi-format export</h3>
+              <p>Export boards to vector SVG, high-resolution PNG, printable PDF, Markdown, schema v2 JSON, and task CSV.</p>
             </div>
           </div>
         </section>
 
-        <!-- Technical Specifications & Guarantees (Added Front-Page Details) -->
         <section id="architecture" class="landing-section">
-          <div data-reveal>
-            <div class="section-kicker">Verified Benchmarks &amp; Controls</div>
-            <h2 class="section-heading">Built Around Measurable Invariants</h2>
-            <p class="section-lead">
-              Every figure below comes directly from the SpatialGrid engine, Yjs CRDT acceptance suite, and Node.js persistence layer.
+          <div>
+            <div class="section-kicker" data-reveal-lines data-line-delay="0">Benchmarks and controls</div>
+            <h2 class="section-heading" data-reveal-lines data-line-delay="60">Measured system invariants</h2>
+            <p class="section-lead" data-reveal-lines data-line-delay="140">
+              Figures below come from the SpatialGrid engine, Yjs CRDT acceptance suite, and Node.js persistence layer.
             </p>
           </div>
           <div class="grid-4" data-reveal data-stagger>
-            <div class="obs-card flip-card" tabindex="0" aria-label="Spatial Grid Query benchmark">
-              <div class="flip-card-inner">
-                <div class="flip-card-face">
-                  <div class="spec-stat-num">0.06 ms</div>
-                  <div class="spec-stat-label">Spatial Grid Query</div>
-                  <div class="spec-stat-sub">Hover or focus for architecture detail</div>
-                </div>
-                <div class="flip-card-face flip-card-back">
-                  <div class="spec-stat-label">2D Hash Grid Culling</div>
-                  <div class="spec-stat-sub">250x250 world-unit cells evaluate only visible bounds vs 8.5 ms linear scan at 10,000 objects.</div>
-                </div>
-              </div>
+            <div class="obs-card spec-stat-card">
+              <div class="spec-stat-num is-accent" data-count-to="0.06" data-count-decimals="2" data-count-suffix=" ms">0.06 ms</div>
+              <div class="spec-stat-label">Spatial grid query</div>
+              <div class="spec-stat-sub">250x250 world-unit cells evaluate only visible bounds at 10,000 objects.</div>
             </div>
-            <div class="obs-card flip-card" tabindex="0" aria-label="Snapshot Compaction specification">
-              <div class="flip-card-inner">
-                <div class="flip-card-face">
-                  <div class="spec-stat-num">500 ops</div>
-                  <div class="spec-stat-label">Snapshot Compaction</div>
-                  <div class="spec-stat-sub">Hover or focus for architecture detail</div>
-                </div>
-                <div class="flip-card-face flip-card-back">
-                  <div class="spec-stat-label">Append-Only Journal</div>
-                  <div class="spec-stat-sub">Batched async writes to .bin journals with atomic snapshot compaction every 500 updates.</div>
-                </div>
-              </div>
+            <div class="obs-card spec-stat-card">
+              <div class="spec-stat-num" data-count-to="500" data-count-decimals="0" data-count-suffix=" ops">500 ops</div>
+              <div class="spec-stat-label">Snapshot compaction</div>
+              <div class="spec-stat-sub">Batched async writes to .bin journals with atomic snapshot compaction.</div>
             </div>
-            <div class="obs-card flip-card" tabindex="0" aria-label="CRDT Invariants specification">
-              <div class="flip-card-inner">
-                <div class="flip-card-face">
-                  <div class="spec-stat-num">7 / 7</div>
-                  <div class="spec-stat-label">CRDT Invariants</div>
-                  <div class="spec-stat-sub">Hover or focus for architecture detail</div>
-                </div>
-                <div class="flip-card-face flip-card-back">
-                  <div class="spec-stat-label">Zero-Loss Convergence</div>
-                  <div class="spec-stat-sub">Y.Text merging, scalar conflict badges, LOCAL_ORIGIN undo, and atomic soft tombstones.</div>
-                </div>
-              </div>
+            <div class="obs-card spec-stat-card">
+              <div class="spec-stat-num" data-count-to="7" data-count-decimals="0" data-count-suffix=" / 7">7 / 7</div>
+              <div class="spec-stat-label">CRDT invariants</div>
+              <div class="spec-stat-sub">Y.Text merging, scalar conflict badges, LOCAL_ORIGIN undo, and soft tombstones.</div>
             </div>
-            <div class="obs-card flip-card" tabindex="0" aria-label="Lossless Export formats">
-              <div class="flip-card-inner">
-                <div class="flip-card-face">
-                  <div class="spec-stat-num">6 formats</div>
-                  <div class="spec-stat-label">Lossless Export</div>
-                  <div class="spec-stat-sub">Hover or focus for architecture detail</div>
-                </div>
-                <div class="flip-card-face flip-card-back">
-                  <div class="spec-stat-label">Multi-Format Output</div>
-                  <div class="spec-stat-sub">Vector SVG, High-Res PNG, Printable PDF, Markdown, Schema v2 JSON, and Tasks CSV.</div>
-                </div>
-              </div>
+            <div class="obs-card spec-stat-card">
+              <div class="spec-stat-num" data-count-to="6" data-count-decimals="0" data-count-suffix="">6</div>
+              <div class="spec-stat-label">Export formats</div>
+              <div class="spec-stat-sub">Vector SVG, PNG, printable PDF, Markdown, schema v2 JSON, and tasks CSV.</div>
             </div>
           </div>
 
           <div class="shortcut-grid" data-reveal data-stagger aria-label="Keyboard shortcuts overview">
-            <div class="shortcut-chip"><span>Select &amp; Marquee</span><kbd>V</kbd></div>
-            <div class="shortcut-chip"><span>Sticky Note</span><kbd>N</kbd></div>
-            <div class="shortcut-chip"><span>Rectangle / Box</span><kbd>R</kbd></div>
+            <div class="shortcut-chip"><span>Select &amp; marquee</span><kbd>V</kbd></div>
+            <div class="shortcut-chip"><span>Sticky note</span><kbd>N</kbd></div>
+            <div class="shortcut-chip"><span>Rectangle</span><kbd>R</kbd></div>
             <div class="shortcut-chip"><span>Circle</span><kbd>C</kbd></div>
-            <div class="shortcut-chip"><span>Connector Arrow</span><kbd>L</kbd></div>
-            <div class="shortcut-chip"><span>Slide Frame</span><kbd>F</kbd></div>
-            <div class="shortcut-chip"><span>Isolated Undo</span><kbd>Ctrl+Z</kbd></div>
-            <div class="shortcut-chip"><span>Fit Process</span><kbd>0</kbd></div>
+            <div class="shortcut-chip"><span>Connector</span><kbd>L</kbd></div>
+            <div class="shortcut-chip"><span>Slide frame</span><kbd>F</kbd></div>
+            <div class="shortcut-chip"><span>Isolated undo</span><kbd>Ctrl+Z</kbd></div>
+            <div class="shortcut-chip"><span>Fit to content</span><kbd>0</kbd></div>
           </div>
         </section>
 
-        <!-- AI Intelligence Section -->
         <section id="ai-intelligence" class="landing-section">
-          <div data-reveal>
-            <div class="section-kicker">AI Canvas Intelligence</div>
-            <h2 class="section-heading">Turn Messy Brainstorms Into Structured Execution</h2>
-            <p class="section-lead">
-              Built-in AI synthesis operates inside isolated CRDT transactions—with a deterministic local fallback engine when offline.
+          <div>
+            <div class="section-kicker" data-reveal-lines data-line-delay="0">Canvas intelligence</div>
+            <h2 class="section-heading" data-reveal-lines data-line-delay="60">Turn brainstorms into structured execution</h2>
+            <p class="section-lead" data-reveal-lines data-line-delay="140">
+              Built-in synthesis runs inside isolated CRDT transactions with a deterministic local fallback when offline.
             </p>
           </div>
           <div class="grid-3" data-reveal data-stagger>
             <div class="obs-card">
-              <h3>Executive Summarizer</h3>
-              <p>Synthesizes canvas notes into decisions, risks, and next steps with one-click Markdown export.</p>
+              <h3>Executive summarizer</h3>
+              <p>Synthesizes canvas notes into decisions, risks, and next steps with Markdown export.</p>
             </div>
             <div class="obs-card">
-              <h3>Mind Map &amp; Workflow Builder</h3>
-              <p>Generates radial mind maps and multi-step DAG workflows from natural language prompts.</p>
+              <h3>Mind map and workflow builder</h3>
+              <p>Generates radial mind maps and multi-step DAG workflows from plain-text prompts.</p>
             </div>
             <div class="obs-card">
-              <h3>Clustering, Duplicates &amp; Tasks</h3>
-              <p>Groups related sticky notes, flags near-duplicates for safe merge, and extracts Kanban tasks automatically.</p>
+              <h3>Clustering and task extraction</h3>
+              <p>Groups related sticky notes, flags near-duplicates for safe merge, and extracts Kanban tasks.</p>
             </div>
           </div>
         </section>
 
-        <!-- Collaboration Demonstration -->
         <section id="collaboration" class="landing-section">
-          <div data-reveal>
-            <div class="section-kicker">Multiplayer &amp; Governance</div>
-            <h2 class="section-heading">Built for High-Signal Team Decisions</h2>
+          <div>
+            <div class="section-kicker" data-reveal-lines data-line-delay="0">Multiplayer and verification</div>
+            <h2 class="section-heading" data-reveal-lines data-line-delay="60">Built for shared technical decisions</h2>
           </div>
           <div class="grid-2" data-reveal data-stagger>
             <div class="obs-card">
-              <h3>Live Cursors, Comments &amp; Voting</h3>
-              <p>Inspect teammate cursors in real time, resolve object-level comment threads, react with emojis, and run capped voting sessions with live leaderboards.</p>
+              <h3>Live cursors, comments, and voting</h3>
+              <p>Inspect teammate cursors in real time, resolve object-level comment threads, and run capped voting sessions with ranked results.</p>
             </div>
             <div class="obs-card">
-              <h3>Dual-Client &amp; 1,000-Worker Simulation</h3>
-              <p>Test CRDT convergence side-by-side in-page with Client A (Alice) &amp; Client B (Bob), or benchmark 1,000 simulated concurrent workers.</p>
+              <h3>Dual-client and 1,000-worker simulation</h3>
+              <p>Test CRDT convergence side-by-side in-page with Alice and Bob, or benchmark 1,000 simulated concurrent workers.</p>
             </div>
           </div>
         </section>
 
-        <!-- Template Showcase -->
         <section id="templates" class="landing-section">
-          <div data-reveal>
-            <div class="section-kicker">Studio Templates</div>
-            <h2 class="section-heading">Start Fast with Production Blueprints</h2>
-            <p class="section-lead">Click any template to launch a workspace pre-loaded with structured nodes and connectors.</p>
+          <div>
+            <div class="section-kicker" data-reveal-lines data-line-delay="0">Blueprints</div>
+            <h2 class="section-heading" data-reveal-lines data-line-delay="60">Start from structured board templates</h2>
+            <p class="section-lead" data-reveal-lines data-line-delay="140">Open any blueprint to launch a workspace pre-loaded with nodes and connectors.</p>
           </div>
           <div class="grid-3" data-reveal data-stagger>
             ${templateKeys
@@ -309,10 +274,10 @@ export class LandingPage {
                   <div class="obs-card template-preview-card" data-template-key="${key}">
                     <div>
                       <div class="template-badge-mono">${tpl.category} • ${tpl.nodes.length} nodes</div>
-                      <h3 style="margin-top:6px;">${tpl.title}</h3>
-                      <p style="margin-top:6px;">${tpl.description}</p>
+                      <h3 style="margin-top:8px;">${tpl.title}</h3>
+                      <p style="margin-top:8px;">${tpl.description}</p>
                     </div>
-                    <span style="font-size:0.78rem;font-weight:500;color:var(--accent-primary);">Use Template <span class="tpl-arrow">→</span></span>
+                    <span style="font-size:0.8125rem;font-weight:500;color:var(--accent-primary);">Use template <span class="tpl-arrow">→</span></span>
                   </div>
                 `;
               })
@@ -320,43 +285,54 @@ export class LandingPage {
           </div>
         </section>
 
-        <!-- Final CTA -->
         <section class="landing-section">
-          <div class="cta-banner">
+          <div class="cta-banner" data-reveal>
             <div>
-              <h2 class="section-heading" style="margin-bottom:6px;">Start a Collaborative Workspace</h2>
-              <p style="color:var(--text-muted);font-size:0.92rem;">
-                Open an Obsidian Studio board immediately with offline IndexedDB sync and CRDT history.
+              <h2 class="section-heading" data-reveal-lines data-line-delay="0" style="margin-bottom:8px;">Start a collaborative workspace</h2>
+              <p data-reveal-lines data-line-delay="80" style="color:var(--text-secondary);font-size:0.9375rem;">
+                Open a NullStudio board immediately with offline IndexedDB sync and CRDT history
               </p>
             </div>
-            <button id="landingFooterCreate" class="btn-obs-primary btn-magnetic">Create Workspace</button>
+            <button id="landingFooterCreate" class="btn-obs-primary">Open workspace</button>
           </div>
         </section>
 
         <footer class="landing-footer">
-          <span>Clash of Commit 4K • Obsidian Studio</span>
-          <span>Yjs CRDT • SpatialGrid 60 FPS • Offline-First PWA</span>
+          <span>NullStudio</span>
+          <span>Yjs CRDT • SpatialGrid 60 fps • Offline-first PWA</span>
         </footer>
       </div>
     `;
 
+    this.cleanupMotion.forEach((fn) => fn());
+    this.cleanupMotion = [];
     this.bindEvents();
-    initScrollReveals(this.container);
-    initMagneticControls(this.container);
+    this.cleanupMotion.push(
+      initScrollReveals(this.container),
+      initCardHoverEffects(this.container),
+      initScrollProgress(this.container)
+    );
   }
 
   private bindEvents(): void {
+    const coordsEl = document.getElementById('previewCoordsReadout');
     this.container.querySelectorAll('.preview-node').forEach((node) => {
       node.addEventListener('click', () => {
         this.container.querySelectorAll('.preview-node').forEach((n) => n.classList.remove('selected'));
         node.classList.add('selected');
+        const coords = node.getAttribute('data-coords');
+        if (coords && coordsEl) coordsEl.textContent = coords;
+      });
+      node.addEventListener('mouseenter', () => {
+        const coords = node.getAttribute('data-coords');
+        if (coords && coordsEl) coordsEl.textContent = coords;
       });
     });
     document.getElementById('landingThemeToggle')?.addEventListener('click', () => {
       const next = toggleTheme();
       const btn = document.getElementById('landingThemeToggle');
       if (btn) {
-        btn.innerHTML = `${next === 'dark' ? ICONS.sun : ICONS.moon}<span>${next === 'dark' ? 'Light' : 'Dark'}</span>`;
+        btn.innerHTML = next === 'dark' ? ICONS.sun : ICONS.moon;
       }
     });
 

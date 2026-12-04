@@ -98,16 +98,16 @@ export class WorkflowUi {
         <div id="execMonitorStatus" class="exec-status-pill" style="display:none;"></div>
       </div>
       <div class="exec-bar-center">
-        <button id="btnOpenTemplatesModal" class="btn-exec btn-templates" title="Open 13+ Studio Templates Gallery">
-          <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-          <span>Templates Gallery</span>
+        <button id="btnOpenTemplatesModal" class="btn-exec btn-templates" title="Open templates gallery">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          <span>Templates</span>
         </button>
-        <button id="btnOpenAiModal" class="btn-exec btn-ai" title="AI natural language workflow builder">
-          <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" fill="none" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
-          <span>AI Generator</span>
+        <button id="btnOpenAiModal" class="btn-exec btn-ai" title="Workflow generator">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8"></path><path d="M8 12h8"></path></svg>
+          <span>Builder</span>
         </button>
-        <button id="btnOpenDlq" class="btn-exec btn-dlq" title="Dead-Letter Inbox: Inspect errors and replay failed steps">
-          <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" fill="none" stroke-width="2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+        <button id="btnOpenDlq" class="btn-exec btn-dlq" title="Dead-letter inbox: inspect errors and replay failed steps">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.5"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
           <span>DLQ Inbox</span> <span id="dlqBadgeCount" class="dlq-count-badge">0</span>
         </button>
       </div>
@@ -178,8 +178,8 @@ export class WorkflowUi {
           <button id="btnCloseAiModal" class="btn-close-drawer">&times;</button>
         </div>
         <div class="ai-modal-body">
-          <p class="ai-subtitle">Describe any business or DevOps automation to generate connected visual nodes on your canvas:</p>
-          <textarea id="aiPromptInput" class="ai-prompt-area" rows="3" placeholder="e.g. When an order is placed, check inventory, authorize payment via Stripe, and send Slack alert..."></textarea>
+          <p class="ai-subtitle">Describe an automation to generate connected nodes on your canvas</p>
+          <textarea id="aiPromptInput" class="ai-prompt-area" rows="3" placeholder="Describe a workflow"></textarea>
           
           <div class="ai-modal-options mt-2">
             <label class="checkbox-label">
@@ -274,7 +274,7 @@ export class WorkflowUi {
     statusEl.style.display = 'inline-flex';
     statusEl.className = `exec-status-pill ${res.success ? 'status-success' : 'status-failed'}`;
     statusEl.innerHTML = `
-      <span>${res.success ? '✓' : '⚠'} ${res.mode.toUpperCase()}: ${res.stepsCompleted}/${res.totalSteps} steps (${res.durationMs}ms)</span>
+      <span>${res.success ? 'Passed' : 'Failed'} • ${res.mode}: ${res.stepsCompleted}/${res.totalSteps} steps (${res.durationMs}ms)</span>
     `;
   }
 
@@ -398,7 +398,7 @@ export class WorkflowUi {
           <svg viewBox="0 0 24 24" width="32" height="32" stroke="currentColor" fill="none" stroke-width="1.5">
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
-          <p>Inbox is clear! No failed executions.</p>
+          <p>Inbox is clear. No failed executions.</p>
         </div>
       `;
       return;
@@ -410,7 +410,7 @@ export class WorkflowUi {
         <div class="dlq-card ${item.replayed ? 'replayed' : 'active-error'}">
           <div class="dlq-card-header">
             <span class="dlq-status-badge ${item.replayed ? 'badge-resolved' : 'badge-failed'}">
-              ${item.replayed ? '✓ Replayed' : '⚠ Failed Step'}
+              ${item.replayed ? 'Replayed' : 'Failed step'}
             </span>
             <span class="dlq-timestamp">${new Date(item.timestamp).toLocaleTimeString()}</span>
           </div>
@@ -425,7 +425,7 @@ export class WorkflowUi {
           <div class="dlq-card-footer">
             <span class="text-dim">Retries: ${item.retryCount || 0}</span>
             <button class="btn-replay-step" data-dlq-id="${item.id}" ${item.replayed ? 'disabled' : ''}>
-              ${item.replayed ? 'Replay Completed' : '↺ Replay Step (Live Action)'}
+              ${item.replayed ? 'Replay completed' : 'Replay step'}
             </button>
           </div>
         </div>
