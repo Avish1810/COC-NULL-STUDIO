@@ -20,6 +20,7 @@ import { LandingPage } from './components/landingPage';
 import { DashboardView } from './components/dashboard';
 import { LaunchReel } from './components/launchReel';
 import { initTheme, toggleTheme } from './utils/theme';
+import QRCode from 'qrcode';
 import type { ElementType, UserPresence } from './types/canvas';
 
 interface AppInstance {
@@ -77,8 +78,6 @@ class CollaborativeCanvasApp {
     const params = new URLSearchParams(window.location.search);
     if (params.has('room')) {
       this.showView('canvas');
-    } else if (window.location.hash === '#dashboard') {
-      this.showView('dashboard');
     } else {
       this.showView('dashboard');
       this.playLaunchReel();
@@ -181,6 +180,10 @@ class CollaborativeCanvasApp {
     } else if (view === 'canvas') {
       if (roomId) {
         const nextUrl = `${window.location.pathname}?room=${encodeURIComponent(roomId)}`;
+        if (this.canvasInitialized && this.primaryApp && this.primaryApp.store.roomName !== roomId) {
+          window.location.href = nextUrl;
+          return;
+        }
         history.replaceState(null, '', nextUrl);
       }
       if (!this.canvasInitialized) {
@@ -235,15 +238,32 @@ class CollaborativeCanvasApp {
     const hudContainer = document.getElementById('primaryHudContainer')!;
     const textEditor = document.getElementById('textEditorOverlay') as HTMLTextAreaElement;
 
-    // Parse room name from URL query parameter (e.g. ?room=team-standup)
+    // Parse room name & distinct collaborator identity
     const urlParams = new URLSearchParams(window.location.search);
     const roomParam = urlParams.get('room') || 'hackathon';
-    const userNameParam = urlParams.get('user') || 'Alice (Client A)';
+    const storedUser = localStorage.getItem('obsidian-studio-user');
+    const userNameParam =
+      urlParams.get('user') || storedUser || `User-${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
+    if (!storedUser && !urlParams.get('user')) {
+      localStorage.setItem('obsidian-studio-user', userNameParam);
+    }
+
+    const palette = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4'];
+    const colorHash = userNameParam.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+    const userColor = palette[colorHash % palette.length];
+
+    const primaryNameEl = document.querySelector('#primaryClientPanel .user-name');
+    const primaryAvatarEl = document.querySelector('#primaryClientPanel .user-avatar') as HTMLElement | null;
+    if (primaryNameEl) primaryNameEl.textContent = userNameParam;
+    if (primaryAvatarEl) {
+      primaryAvatarEl.textContent = userNameParam[0]?.toUpperCase() || 'U';
+      primaryAvatarEl.style.background = userColor;
+    }
 
     const store = new CRDTStore({
       roomName: roomParam,
       userName: userNameParam,
-      userColor: '#3b82f6',
+      userColor,
       enableWebrtc: false
     });
 
@@ -485,10 +505,7 @@ class CollaborativeCanvasApp {
         input.click();
       },
       onShare: () => {
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(window.location.href);
-          this.showToast('Shareable room URL copied to clipboard!', 'success');
-        }
+        void this.openShareModal();
       },
       onBackToDashboard: () => {
         this.showView('dashboard');
@@ -588,7 +605,7 @@ class CollaborativeCanvasApp {
     };
 
     engine.init(mainContainer);
-    engine.setLocalUser(userNameParam, '#3b82f6');
+    engine.setLocalUser(userNameParam, userColor);
 
     document.getElementById('btnFitFooter')?.addEventListener('click', () => {
       engine.fitToContent();
@@ -1101,6 +1118,133 @@ class CollaborativeCanvasApp {
     };
 
     this.workerSimRafId = requestAnimationFrame(step);
+  }
+
+  private async openShareModal(): Promise<void> {
+    const app = this.getActiveApp();
+    const room = app.store.roomName || 'hackathon';
+    let baseOrigin = window.location.origin;
+
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+      try {
+        const res = await fetch('/api/network-info');
+        if (res.ok) {
+          const info = await res.json();
+          if (info.primaryIp && info.primaryIp !== 'localhost') {
+            baseOrigin = `${window.location.protocol}//${info.primaryIp}:${info.port || window.location.port || 3000}`;
+          }
+        }
+      } catch {
+        // Offline or unreachable; keep current origin
+      }
+    }
+
+    const editorUrl = `${baseOrigin}${window.location.pathname}?room=${encodeURIComponent(room)}`;
+    const viewerUrl = `${editorUrl}&role=viewer`;
+
+    let qrDataUrl = '';
+    try {
+      qrDataUrl = await QRCode.toDataURL(editorUrl, { width: 156, margin: 1 });
+    } catch {
+      qrDataUrl = '';
+    }
+
+    document.getElementById('collabShareModal')?.remove();
+    const modal = document.createElement('div');
+    modal.id = 'collabShareModal';
+    modal.className = 'share-modal-backdrop';
+    modal.innerHTML = `
+      <div class="share-modal-card" role="dialog" aria-label="Collaborate and Share Board">
+        <div class="share-modal-header">
+          <div>
+            <h3>Collaborate on this Board</h3>
+            <p class="share-modal-sub">Share over local Wi-Fi / hotspot (no internet needed) or online.</p>
+          </div>
+          <button id="btnCloseShareModal" class="ribbon-icon-btn" aria-label="Close">✕</button>
+        </div>
+
+        <div class="share-modal-body">
+          <div class="share-identity-row">
+            <label for="shareUserNameInput">Your display name</label>
+            <div class="share-input-group">
+              <input id="shareUserNameInput" type="text" value="${app.store.userName}" />
+              <button id="btnSaveShareName" class="btn-obs-ghost">Update</button>
+            </div>
+          </div>
+
+          <div class="share-link-block">
+            <label>Editor link (simultaneous editing)</label>
+            <div class="share-input-group">
+              <input id="shareEditorUrlInput" type="text" readonly value="${editorUrl}" />
+              <button id="btnCopyEditorUrl" class="btn-obs-primary">Copy</button>
+            </div>
+          </div>
+
+          <div class="share-link-block">
+            <label>Viewer link (read-only)</label>
+            <div class="share-input-group">
+              <input id="shareViewerUrlInput" type="text" readonly value="${viewerUrl}" />
+              <button id="btnCopyViewerUrl" class="btn-obs-ghost">Copy</button>
+            </div>
+          </div>
+
+          ${
+            qrDataUrl
+              ? `<div class="share-qr-row">
+                  <img src="${qrDataUrl}" alt="QR Code to join room ${room}" width="128" height="128" />
+                  <div class="share-qr-meta">
+                    <strong>Scan to join on another device</strong>
+                    <span>Room ID: <code>${room}</code></span>
+                    <span>Connect both devices to the same Wi-Fi or hotspot.</span>
+                  </div>
+                </div>`
+              : ''
+          }
+        </div>
+
+        <div class="share-modal-footer">
+          <button id="btnShareDualView" class="btn-obs-ghost">Open 2-User Split View</button>
+          <button id="btnDoneShareModal" class="btn-obs-primary">Done</button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    const closeModal = () => modal.remove();
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    modal.querySelector('#btnCloseShareModal')?.addEventListener('click', closeModal);
+    modal.querySelector('#btnDoneShareModal')?.addEventListener('click', closeModal);
+
+    modal.querySelector('#btnCopyEditorUrl')?.addEventListener('click', () => {
+      navigator.clipboard?.writeText(editorUrl);
+      this.showToast('LAN / Editor link copied!', 'success');
+    });
+    modal.querySelector('#btnCopyViewerUrl')?.addEventListener('click', () => {
+      navigator.clipboard?.writeText(viewerUrl);
+      this.showToast('Read-only Viewer link copied!', 'success');
+    });
+
+    modal.querySelector('#btnSaveShareName')?.addEventListener('click', () => {
+      const input = modal.querySelector('#shareUserNameInput') as HTMLInputElement | null;
+      const nextName = input?.value.trim();
+      if (!nextName) return;
+      localStorage.setItem('obsidian-studio-user', nextName);
+      app.store.setUserIdentity(nextName);
+      app.engine.setLocalUser(nextName, app.store.userColor);
+      const nameEl = document.querySelector('#primaryClientPanel .user-name');
+      const avatarEl = document.querySelector('#primaryClientPanel .user-avatar') as HTMLElement | null;
+      if (nameEl) nameEl.textContent = nextName;
+      if (avatarEl) avatarEl.textContent = nextName[0]?.toUpperCase() || 'U';
+      this.showToast(`Display name updated to ${nextName}`, 'success');
+    });
+
+    modal.querySelector('#btnShareDualView')?.addEventListener('click', () => {
+      closeModal();
+      if (!this.isDualMode) this.toggleDualMode();
+    });
   }
 
   private showToast(message: string, type: 'info' | 'success' | 'danger' = 'info'): void {

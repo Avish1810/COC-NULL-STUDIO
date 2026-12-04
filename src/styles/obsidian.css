@@ -717,3 +717,459 @@ select:focus-visible,
 .page-transition-enter {
   animation: pageViewEnter 280ms var(--ease-studio) both;
 }
+
+
+/* =====================================================================
+   Windows Word-Style Calm Ribbon Header
+   ===================================================================== */
+.app-header {
+  height: auto !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.ribbon-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.ribbon-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 42px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ribbon-title-left,
+.ribbon-title-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ribbon-vsep {
+  width: 1px;
+  height: 16px;
+  background: var(--border-default);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+.ribbon-quick-access {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ribbon-icon-btn,
+.ribbon-title-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.ribbon-icon-btn {
+  width: 28px;
+  padding: 0;
+}
+
+.ribbon-icon-btn:hover,
+.ribbon-title-btn:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-main);
+}
+
+.app-header .app-title-editable {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-main);
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-header .app-title-editable:hover {
+  border-color: var(--border-default);
+  background: var(--bg-app);
+}
+
+.app-header .app-title-editable:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  background: var(--bg-app);
+}
+
+.app-header .badge-offline-first {
+  font-size: 0.68rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border-color: var(--border-subtle);
+}
+
+.ribbon-share-btn {
+  height: 28px;
+  padding: 0 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+/* Ribbon Tab Strip */
+.ribbon-tabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+  padding: 0 14px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ribbon-tabs-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+}
+
+.ribbon-tab {
+  position: relative;
+  height: 100%;
+  padding: 0 12px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.ribbon-tab:hover {
+  color: var(--text-main);
+  background: var(--bg-surface-hover);
+}
+
+.ribbon-tab.active {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.ribbon-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent-primary);
+  border-radius: 2px 2px 0 0;
+}
+
+.ribbon-collapse-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 22px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: transform 160ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.ribbon-collapse-btn:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-main);
+}
+
+/* Ribbon Panels & Groups */
+.ribbon-panel {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  padding: 6px 14px 5px;
+  background: var(--bg-app);
+  min-height: 62px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ribbon-panel::-webkit-scrollbar {
+  display: none;
+}
+
+.ribbon-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  padding: 0 4px;
+  flex-shrink: 0;
+}
+
+.ribbon-group-body {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: 1;
+}
+
+.ribbon-color-body {
+  gap: 6px;
+  padding: 0 6px;
+}
+
+.ribbon-group-label {
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  line-height: 1;
+  user-select: none;
+}
+
+.ribbon-group-divider {
+  width: 1px;
+  align-self: stretch;
+  margin: 4px 6px;
+  background: var(--border-subtle);
+  flex-shrink: 0;
+}
+
+/* Word-style Vertical Tool Buttons */
+.ribbon-tool-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 48px;
+  height: 42px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.ribbon-tool-btn:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-main);
+}
+
+.ribbon-tool-btn.active {
+  background: rgba(59, 130, 246, 0.14);
+  border-color: rgba(59, 130, 246, 0.45);
+  color: var(--text-main);
+  box-shadow: none;
+}
+
+.ribbon-tool-btn.text-danger {
+  color: #f87171;
+}
+.ribbon-tool-btn.text-danger:hover {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+}
+
+/* Execution / Lab Ribbon Bar */
+.workflow-execution-bar {
+  height: auto !important;
+  padding: 0 !important;
+  background: var(--bg-app);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.ribbon-exec-btn {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  gap: 6px;
+}
+
+/* Ribbon Tab Visibility Logic */
+#canvasView[data-ribbon-tab="home"] #workflowExecutionBar {
+  display: none;
+}
+#canvasView[data-ribbon-tab="automate"] .ribbon-home-panel,
+#canvasView[data-ribbon-tab="lab"] .ribbon-home-panel {
+  display: none;
+}
+#canvasView[data-ribbon-tab="automate"] [data-ribbon-for="lab"],
+#canvasView[data-ribbon-tab="lab"] [data-ribbon-for="automate"] {
+  display: none;
+}
+#canvasView[data-ribbon-collapsed="true"] .ribbon-home-panel,
+#canvasView[data-ribbon-collapsed="true"] #workflowExecutionBar {
+  display: none;
+}
+#canvasView[data-ribbon-collapsed="true"] .ribbon-collapse-btn svg {
+  transform: rotate(180deg);
+}
+
+
+/* =====================================================================
+   Collaborate & Share Modal (LAN / Offline Hotspot + QR)
+   ===================================================================== */
+.share-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(8, 10, 14, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.share-modal-card {
+  width: 100%;
+  max-width: 480px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  color: var(--text-main);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.share-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.share-modal-header h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.share-modal-sub {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.share-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px;
+}
+
+.share-identity-row label,
+.share-link-block label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.share-input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.share-input-group input {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-app);
+  color: var(--text-main);
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+}
+
+.share-input-group input:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+}
+
+.share-qr-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--bg-app);
+  border: 1px solid var(--border-subtle);
+}
+
+.share-qr-row img {
+  border-radius: 6px;
+  background: #ffffff;
+  padding: 4px;
+  flex-shrink: 0;
+}
+
+.share-qr-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.share-qr-meta strong {
+  color: var(--text-main);
+  font-size: 0.84rem;
+}
+
+.share-qr-meta code {
+  font-family: var(--font-mono);
+  color: var(--accent-primary);
+}
+
+.share-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-app);
+}

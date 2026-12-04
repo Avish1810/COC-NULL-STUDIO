@@ -123,11 +123,16 @@ export class DashboardView {
       name: `Untitled Board (${slug})`,
       workspace: this.activeWorkspace,
       updatedAt: 'Just now',
-      shared: false,
+      shared: true,
       role: 'owner'
     };
     this.boards = [newBoard, ...this.boards];
     this.saveLocalBoards(this.boards);
+    void fetch('/api/rooms', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ roomId: slug, name: newBoard.name, owner: this.getUserName() })
+    }).catch(() => {});
     this.callbacks.onOpenBoard(slug);
   }
 
@@ -219,6 +224,10 @@ export class DashboardView {
               <input id="dashSearchInput" class="dash-search-input" type="search" placeholder="Search" value="${this.searchQuery}" aria-label="Search boards or templates" />
             </div>
             <div class="dash-topbar-actions">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <input id="dashJoinRoomInput" class="dash-search-input" style="width:150px;height:34px;font-size:0.78rem;" type="text" placeholder="Room ID to join..." aria-label="Join room by ID" />
+                <button id="dashJoinRoomBtn" class="btn-obs-ghost" style="height:34px;padding:0 10px;font-size:0.78rem;">Join</button>
+              </div>
               <button id="dashThemeBtn" class="btn-obs-ghost btn-obs-icon" title="Toggle theme" aria-label="Toggle theme">${isDark ? DASH_ICONS.sun : DASH_ICONS.moon}</button>
               <button id="dashNotifBtn" class="btn-obs-ghost btn-obs-icon" title="Notifications" aria-label="Notifications">${DASH_ICONS.bell}</button>
               <button id="dashNewBoardBtn" class="btn-obs-primary">New board</button>
@@ -415,6 +424,16 @@ export class DashboardView {
     });
     document.getElementById('dashNewBoardBtn')?.addEventListener('click', () => this.createNewBoard());
     document.getElementById('dashEmptyNewBtn')?.addEventListener('click', () => this.createNewBoard());
+
+    const joinRoom = () => {
+      const input = document.getElementById('dashJoinRoomInput') as HTMLInputElement | null;
+      const room = input?.value.trim().replace(/[^a-zA-Z0-9_-]/g, '-');
+      if (room) this.callbacks.onOpenBoard(room);
+    };
+    document.getElementById('dashJoinRoomBtn')?.addEventListener('click', joinRoom);
+    document.getElementById('dashJoinRoomInput')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') joinRoom();
+    });
 
     const searchInput = document.getElementById('dashSearchInput') as HTMLInputElement | null;
     searchInput?.addEventListener('input', (e) => {

@@ -158,9 +158,13 @@ export class AiDrawer {
       if (output) {
         output.style.display = 'block';
         output.innerHTML = '<em>Analyzing board notes and relations...</em>';
-        const summary = await this.assistant.summarizeBoard(false);
-        this.currentSummary = summary;
-        this.renderSummary(output, summary);
+        try {
+          const summary = await this.assistant.summarizeBoard(false);
+          this.currentSummary = summary;
+          this.renderSummary(output, summary);
+        } catch (err) {
+          output.innerHTML = `<p class="text-danger">Failed to analyze board: ${(err as Error)?.message || 'Unknown error'}</p>`;
+        }
       }
     });
 
@@ -298,22 +302,27 @@ export class AiDrawer {
   }
 
   private renderSummary(container: HTMLElement, summary: BoardSummaryResult): void {
+    const keyDecisions = summary.keyDecisions || [];
+    const actionItems = summary.actionItems || [];
+    const risks = summary.risksAndBlockers || [];
+    const nextSteps = summary.recommendedNextSteps || [];
+
     container.innerHTML = `
       <div class="summary-results-card">
         <h5>Executive Summary</h5>
-        <p class="summary-lead">${summary.executiveSummary}</p>
+        <p class="summary-lead">${summary.executiveSummary || ''}</p>
 
         <h6 class="mt-3">Key Decisions</h6>
-        <ul>${summary.keyDecisions.map((d) => `<li>${d}</li>`).join('')}</ul>
+        <ul>${keyDecisions.map((d) => `<li>${d}</li>`).join('')}</ul>
 
         <h6 class="mt-3">Action Items</h6>
-        <ul>${summary.actionItems.map((a) => `<li><strong>${a.title}</strong> (${a.owner || 'Unassigned'}) [${a.priority}]</li>`).join('')}</ul>
+        <ul>${actionItems.map((a: any) => `<li><strong>${a.title}</strong> (${a.owner || a.assignee || 'Unassigned'}) [${a.priority}]</li>`).join('')}</ul>
 
         <h6 class="mt-3">Identified Risks</h6>
-        <ul>${summary.risksAndBlockers.map((r) => `<li>${r}</li>`).join('')}</ul>
+        <ul>${risks.map((r) => `<li>${r}</li>`).join('')}</ul>
 
         <h6 class="mt-3">Recommended Next Steps</h6>
-        <ul>${summary.recommendedNextSteps.map((s) => `<li>${s}</li>`).join('')}</ul>
+        <ul>${nextSteps.map((s) => `<li>${s}</li>`).join('')}</ul>
 
         <div class="summary-export-actions mt-3">
           <button id="btnExportSummaryMd" class="btn-action-sm">Export Markdown</button>
@@ -323,11 +332,11 @@ export class AiDrawer {
     `;
 
     container.querySelector('#btnExportSummaryMd')?.addEventListener('click', () => {
-      let md = `# Executive Board Summary\n\n${summary.executiveSummary}\n\n`;
-      md += `## Key Decisions\n${summary.keyDecisions.map((d) => `- ${d}`).join('\n')}\n\n`;
-      md += `## Action Items\n${summary.actionItems.map((a) => `- **${a.title}** (${a.owner}) [${a.priority}]`).join('\n')}\n\n`;
-      md += `## Risks\n${summary.risksAndBlockers.map((r) => `- ${r}`).join('\n')}\n\n`;
-      md += `## Next Steps\n${summary.recommendedNextSteps.map((s) => `- ${s}`).join('\n')}\n`;
+      let md = `# Executive Board Summary\n\n${summary.executiveSummary || ''}\n\n`;
+      md += `## Key Decisions\n${keyDecisions.map((d) => `- ${d}`).join('\n')}\n\n`;
+      md += `## Action Items\n${actionItems.map((a: any) => `- **${a.title}** (${a.owner || a.assignee || 'Unassigned'}) [${a.priority}]`).join('\n')}\n\n`;
+      md += `## Risks\n${risks.map((r) => `- ${r}`).join('\n')}\n\n`;
+      md += `## Next Steps\n${nextSteps.map((s) => `- ${s}`).join('\n')}\n`;
 
       ExportImportManager.triggerDownload(md, `board_summary_${Date.now()}.md`, 'text/markdown');
       this.callbacks.onShowToast('Summary exported to Markdown', 'success');

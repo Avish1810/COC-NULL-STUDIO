@@ -142,8 +142,13 @@ export class CRDTStore {
 
     // 4. Primary Transport: WebSocket Relay (port 3000)
     const wsUrl = options.serverUrl || (window.location.protocol === 'https:' ? 'wss://' : 'ws://') + window.location.host;
+    const roleParam =
+      typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('role') || 'editor' : 'editor';
     try {
-      this.wsProvider = new WebsocketProvider(wsUrl, this.roomName, this.ydoc, { connect: true });
+      this.wsProvider = new WebsocketProvider(wsUrl, this.roomName, this.ydoc, {
+        connect: true,
+        params: { role: roleParam }
+      });
 
       this.wsProvider.on('status', (event: { status: 'connecting' | 'connected' | 'disconnected' }) => {
         if (event.status === 'connected') {
@@ -182,14 +187,14 @@ export class CRDTStore {
             for (const clientId of added) {
               if (clientId === this.ydoc.clientID) continue;
               const st = states.get(clientId);
-              if (st?.user && (st.user as any).name !== this.userName) {
+              if (st?.user) {
                 this.peersMap.set(clientId, st.user as UserPresence);
               }
             }
             for (const clientId of updated) {
               if (clientId === this.ydoc.clientID) continue;
               const st = states.get(clientId);
-              if (st?.user && (st.user as any).name !== this.userName) {
+              if (st?.user) {
                 this.peersMap.set(clientId, st.user as UserPresence);
               } else {
                 this.peersMap.delete(clientId);
@@ -262,7 +267,9 @@ export class CRDTStore {
             }
           }
         } else if (isRemote) {
-          this.flashedElements.set(elId, Date.now() + 850);
+          if (this.dirtyElementIds.size <= 20) {
+            this.flashedElements.set(elId, Date.now() + 850);
+          }
 
           if (target instanceof Y.Map) {
             event.changes.keys.forEach((_change, key) => {
@@ -398,6 +405,18 @@ export class CRDTStore {
     }
     this.notifyStatusChanged();
     this.notifySyncDebug();
+  }
+
+  public setUserIdentity(name: string, color?: string): void {
+    const trimmed = name.trim();
+    if (trimmed) this.userName = trimmed;
+    if (color) this.userColor = color;
+    this.wsProvider?.awareness.setLocalStateField('user', {
+      name: this.userName,
+      color: this.userColor,
+      cursor: this.lastCursorPayload ? { x: this.lastCursorPayload.x, y: this.lastCursorPayload.y } : null,
+      selectedIds: []
+    });
   }
 
   public updateCursor(worldX: number, worldY: number, selectedIds?: string[]): void {
@@ -1526,7 +1545,9 @@ export class CRDTStore {
       this.notifyRafScheduled = false;
       this.notifyElementsChanged();
     };
-    if (typeof requestAnimationFrame === 'function') {
+    if (this.dirtyElementIds.size > 40) {
+      setTimeout(run, 32);
+    } else if (typeof requestAnimationFrame === 'function') {
       requestAnimationFrame(run);
     } else {
       queueMicrotask(run);

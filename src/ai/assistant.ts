@@ -67,7 +67,21 @@ export class AIAssistant {
       });
       if (resp.ok) {
         const data = await resp.json();
-        if (data.summary) return data.summary;
+        if (data.summary) {
+          const raw = data.summary;
+          return {
+            executiveSummary: raw.executiveSummary || '',
+            keyDecisions: Array.isArray(raw.keyDecisions) ? raw.keyDecisions : [],
+            discussionPoints: Array.isArray(raw.discussionPoints) ? raw.discussionPoints : [],
+            actionItems: Array.isArray(raw.actionItems) ? raw.actionItems : [],
+            risksAndBlockers: Array.isArray(raw.risksAndBlockers)
+              ? raw.risksAndBlockers
+              : Array.isArray(raw.identifiedRisks)
+                ? raw.identifiedRisks
+                : [],
+            recommendedNextSteps: Array.isArray(raw.recommendedNextSteps) ? raw.recommendedNextSteps : []
+          };
+        }
       }
     } catch {
       // Fallback to local intelligent analysis

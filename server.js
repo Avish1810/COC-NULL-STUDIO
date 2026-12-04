@@ -1,4 +1,5 @@
 const http = require('http');
+const os = require('os');
 const path = require('path');
 const fs = require('fs');
 const url = require('url');
@@ -13,6 +14,23 @@ const FALLBACK_DIR = __dirname;
 const DATA_DIR = path.join(__dirname, 'data');
 const BACKUPS_DIR = path.join(DATA_DIR, 'backups');
 const ROOMS_FILE = path.join(DATA_DIR, 'rooms.json');
+
+function getLanIpv4Addresses() {
+  const nets = os.networkInterfaces();
+  const ips = [];
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name] || []) {
+      if (net.family === 'IPv4' && !net.internal) {
+        ips.push(net.address);
+      }
+    }
+  }
+  ips.sort((a, b) => {
+    const score = (ip) => (ip.startsWith('192.168.') ? 0 : ip.startsWith('10.') ? 1 : 2);
+    return score(a) - score(b);
+  });
+  return ips;
+}
 
 // Ensure storage directories exist
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -214,6 +232,15 @@ const server = http.createServer(async (req, res) => {
   }
 
   // 2. Room Management & RBAC API
+  if (pathname === '/api/network-info' && req.method === 'GET') {
+    const lanIps = getLanIpv4Addresses();
+    return sendJson(res, 200, {
+      primaryIp: lanIps[0] || 'localhost',
+      lanIps,
+      port: Number(PORT)
+    });
+  }
+
   if (pathname === '/api/rooms' && req.method === 'GET') {
     return sendJson(res, 200, { rooms: roomsMetadata });
   }
@@ -423,11 +450,16 @@ const server = http.createServer(async (req, res) => {
           ],
           actionItems: validNodes.slice(0, 4).map((n, idx) => ({
             id: `task_${idx + 1}`,
-            title: `Execute: ${n.text.slice(0, 50) || 'Canvas deliverable'}`,
+            title: `Execute: ${(n.text || '').slice(0, 50) || 'Canvas deliverable'}`,
             priority: idx === 0 ? 'high' : 'medium',
             status: 'todo',
+            owner: 'Alice',
             assignee: 'Alice'
           })),
+          risksAndBlockers: [
+            'Network partition during bulk edits requires resilient IndexedDB buffering.',
+            'High object counts (5,000+) need frustum culling and spatial acceleration.'
+          ],
           identifiedRisks: [
             'Network partition during bulk edits requires resilient IndexedDB buffering.',
             'High object counts (5,000+) need frustum culling and spatial acceleration.'
@@ -634,10 +666,14 @@ process.on('unhandledRejection', (reason) => {
   console.error('Unhandled Rejection:', reason);
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, '0.0.0.0', () => {
+  const lanIps = getLanIpv4Addresses();
   console.log(`=======================================================`);
   console.log(`🎨 High-Performance Collaborative Canvas is Running!`);
   console.log(`🌐 Local Web App:       http://localhost:${PORT}`);
+  if (lanIps.length > 0) {
+    console.log(`📡 LAN / Offline Wi-Fi: http://${lanIps[0]}:${PORT}`);
+  }
   console.log(`🔄 Yjs WebSocket Relay: ws://localhost:${PORT}`);
   console.log(`💾 Durable Backups:     ${BACKUPS_DIR}`);
   console.log(`=======================================================`);
