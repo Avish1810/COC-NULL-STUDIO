@@ -1,12 +1,12 @@
-# Collaborative Canvas 2.0 🎨⚡
-### AI-Powered, Offline-First, Real-Time Collaborative Workspace
+# NullStudio 🎨⚡
+### AI-Powered, Offline-First, Real-Time NullStudio Workspace
 
 [![CRDT Vitest Tests](https://img.shields.io/badge/CRDT%20Tests-7%2F7%20Passed-brightgreen)](tests/crdt/acceptance.test.js)
 [![Feature Tests](https://img.shields.io/badge/Feature%20Tests-6%2F6%20Passed-brightgreen)](tests/features_test.js)
 [![Scale Benchmark](https://img.shields.io/badge/10%2C000%20Objects-0.07ms%20Query-blue)](tests/benchmark_scale.js)
 [![PWA](https://img.shields.io/badge/PWA-Offline%20Ready-orange)](dist/manifest.webmanifest)
 
-Collaborative Canvas 2.0 is an enterprise-grade, offline-first collaborative canvas combining **real-time multiplayer synchronization**, **visual workflow automation**, **AI canvas intelligence**, and **high-performance rendering (60 FPS at 10,000+ objects)**.
+Collaborative Canvas 2.0 is an enterprise-grade, offline-first NullStudio combining **real-time multiplayer synchronization**, **visual workflow automation**, **AI canvas intelligence**, and **high-performance rendering (60 FPS at 10,000+ objects)**.
 
 ---
 
@@ -60,7 +60,7 @@ Collaborative Canvas 2.0 is an enterprise-grade, offline-first collaborative can
 ### 1. Installation
 ```bash
 git clone <repository-url>
-cd collaborative-canvas
+cd NullStudio
 npm install
 ```
 
