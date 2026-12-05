@@ -537,8 +537,9 @@ export class CanvasEngine implements CanvasController {
     const boundsW = maxX - minX + padding * 2;
     const boundsH = maxY - minY + padding * 2;
     const dpr = window.devicePixelRatio || 1;
-    const viewW = this.canvas.width / dpr;
-    const viewH = this.canvas.height / dpr;
+    const viewW = this.canvas.width / dpr || window.innerWidth;
+    const viewH = this.canvas.height / dpr || window.innerHeight;
+    if (viewW <= 0 || viewH <= 0) return;
 
     const fitZoom = Math.max(0.15, Math.min(1.8, Math.min(viewW / boundsW, viewH / boundsH)));
     const centerX = (minX + maxX) / 2;
@@ -595,11 +596,15 @@ export class CanvasEngine implements CanvasController {
         this.renderDirty = true;
       }
 
+      this.animationFrameId = requestAnimationFrame(render);
       if (this.renderDirty) {
         this.renderDirty = false;
-        this.draw();
+        try {
+          this.draw();
+        } catch (err) {
+          console.error('Canvas draw error:', err);
+        }
       }
-      this.animationFrameId = requestAnimationFrame(render);
     };
     this.animationFrameId = requestAnimationFrame(render);
   }
@@ -613,6 +618,7 @@ export class CanvasEngine implements CanvasController {
     const dpr = this.getEffectiveDpr();
     const cw = this.canvas.width;
     const ch = this.canvas.height;
+    if (cw <= 0 || ch <= 0) return;
     const w = cw / dpr;
     const h = ch / dpr;
     const isDark = getTheme() === 'dark';
@@ -2202,8 +2208,9 @@ export class CanvasEngine implements CanvasController {
 
   public resizeCanvas(): void {
     if (!this.container) return;
-    const dpr = this.getEffectiveDpr();
     const rect = this.container.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const dpr = this.getEffectiveDpr();
     this.canvas.width = rect.width * dpr;
     this.canvas.height = rect.height * dpr;
     this.sceneCacheDirty = true;

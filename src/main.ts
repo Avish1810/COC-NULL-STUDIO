@@ -190,10 +190,17 @@ class CollaborativeCanvasApp {
         this.canvasInitialized = true;
         this.initPrimaryClient();
         this.setupGlobalShortcuts();
+      } else {
+        requestAnimationFrame(() => {
+          this.primaryApp?.engine.resizeCanvas();
+        });
       }
       if (templateKey && this.primaryApp) {
         this.workflowGenerator.generate(templateKey, this.primaryApp.store);
-        this.primaryApp.engine.fitToContent();
+        requestAnimationFrame(() => {
+          this.primaryApp?.engine.resizeCanvas();
+          this.primaryApp?.engine.fitToContent();
+        });
       }
     }
   }
